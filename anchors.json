@@ -1,5 +1,5 @@
 {
- "note": "Baccalà anchor ladder. Stockfish 19 with UCI_LimitStrength has an Elo calibrated by its authors (120s+1s, CCRL 40/4) from 1320 up; the weaker anchors are measured by chaining each one against the next stronger anchor (baccala.py calibrate).",
+ "note": "Baccalà anchor ladder. Stockfish 19 with UCI_LimitStrength has an Elo calibrated by its authors (120s+1s, CCRL 40/4) from 1320 up; the weaker anchors are measured by chaining each one against the next stronger anchor (baccala.py calibrate). Pasteque 0.0.0 (CCRL 40/4 349) is a second, independent reference at the low end: calibration fits the ladder with Stockfish fixed and reports where Pasteque lands, to check that the two scales agree.",
  "anchors": [
   {
    "order": 0,
@@ -37,6 +37,16 @@
   },
   {
    "order": 4,
+   "id": "pasteque",
+   "kind": "binary",
+   "cmd": "/opt/baccala/private/pasteque",
+   "elo": 349,
+   "elo_source": "ccrl",
+   "ccrl": "CCRL 40/4 (Blitz) 349 +30 -30, 'Pasteque 0.0.0 64-bit', list of 2026-12-22, computerchess.org.uk/404",
+   "build": "github.com/vshcherbyna/pasteque tag 0.0.0, commit e152a29274ba456b6dbb42474ac14e50185191a6, -march=x86-64-v2"
+  },
+  {
+   "order": 5,
    "id": "mm2-r25",
    "kind": "minimax",
    "depth": 2,
@@ -50,11 +60,11 @@
    "depth": 2,
    "noise": 0.1,
    "elo": 1282,
-   "order": 5,
+   "order": 6,
    "elo_source": "fitted from calibration.jsonl (13 pairs) on 2026-12-24"
   },
   {
-   "order": 6,
+   "order": 7,
    "id": "mm2",
    "kind": "minimax",
    "depth": 2,
@@ -63,7 +73,7 @@
    "elo_source": "fitted from calibration.jsonl (13 pairs) on 2026-12-24"
   },
   {
-   "order": 7,
+   "order": 8,
    "id": "mm3",
    "kind": "minimax",
    "depth": 3,
@@ -72,7 +82,7 @@
    "elo_source": "fitted from calibration.jsonl (13 pairs) on 2026-12-24"
   },
   {
-   "order": 8,
+   "order": 9,
    "id": "sf1320",
    "kind": "stockfish-elo",
    "options": {
@@ -83,7 +93,7 @@
    "elo_source": "stockfish"
   },
   {
-   "order": 9,
+   "order": 10,
    "id": "sf1600",
    "kind": "stockfish-elo",
    "options": {
@@ -94,7 +104,7 @@
    "elo_source": "stockfish"
   },
   {
-   "order": 10,
+   "order": 11,
    "id": "sf1900",
    "kind": "stockfish-elo",
    "options": {
@@ -105,7 +115,7 @@
    "elo_source": "stockfish"
   },
   {
-   "order": 11,
+   "order": 12,
    "id": "sf2200",
    "kind": "stockfish-elo",
    "options": {

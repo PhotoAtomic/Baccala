@@ -2,11 +2,21 @@
 # Build from the repository root:  podman build -t localhost/baccala:0.1 -f container/Containerfile .
 # The model's engine always runs as uid 2000 ("player"), with no network, and cannot read /opt/baccala/private
 # (Stockfish and python-chess live there), so it cannot call a stronger engine or a chess library.
+# Pasteque 0.0.0 (GPL-3.0, github.com/vshcherbyna/pasteque, tag 0.0.0 = commit e152a29274ba456b6dbb42474ac14e50185191a6):
+# the weakest open-source engine on the CCRL 40/4 list (349 Elo on 2026-12-22), used to check the low end of the ladder.
+# Built for a generic x86-64-v2 CPU instead of -march=native, so the image runs on any machine.
+FROM registry.fedoraproject.org/fedora-minimal:44 AS pasteque
+RUN microdnf install -y gcc-c++ make && microdnf clean all
+COPY vendor/pasteque-src/src /src
+RUN cd /src && make CC=g++ OPTIM="-O3 -funroll-loops -flto=auto -march=x86-64-v2 -mpopcnt" && ./pasteque bench 2>&1 | tail -3
+
 FROM registry.fedoraproject.org/fedora-minimal:44
 RUN microdnf install -y python3 python3-pip util-linux libstdc++ && microdnf clean all \
  && useradd -u 2000 -M -d /tmp -s /sbin/nologin player
 RUN pip3 install --no-cache-dir --target /opt/baccala/private/pylib chess==1.11.2
 COPY vendor/stage/stockfish /opt/baccala/private/stockfish
+COPY --from=pasteque /src/pasteque /opt/baccala/private/pasteque
+COPY vendor/pasteque-src/src/LICENSE /opt/baccala/licenses/PASTEQUE-LICENSE
 COPY vendor/stage/fastchess /opt/baccala/bin/fastchess
 COPY vendor/stage/8moves_v3.pgn /opt/baccala/book/8moves_v3.pgn
 COPY vendor/stage/STOCKFISH-COPYING.txt vendor/stage/FASTCHESS-LICENSE /opt/baccala/licenses/

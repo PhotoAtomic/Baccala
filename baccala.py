@@ -79,6 +79,8 @@ def engine_args(spec, run_dir=None):
     args = ["-engine", f"name={a['id']}"]
     if a["kind"] == "random":
         args += ["cmd=python3", "args=/opt/baccala/private/anchors/random_mover.py"]
+    elif a["kind"] == "binary":
+        args += [f"cmd={a['cmd']}"]
     elif a["kind"] == "minimax":
         args += ["cmd=python3", f"args=/opt/baccala/private/anchors/minimax.py {a['depth']} {a.get('noise', 0)}"]
     else:
@@ -193,13 +195,15 @@ def calibrate(args):
     data = json.loads((ROOT / "anchors.json").read_text())
     ladder = sorted(data["anchors"], key=lambda a: a["order"])
     fixed = {a["id"]: a["elo"] for a in ladder if a.get("elo_source") == "stockfish"}
+    checks = {a["id"]: a["elo"] for a in ladder if a.get("elo_source") == "ccrl"}   # fitted freely, compared afterwards
     log = ROOT / "calibration.jsonl"
     done = {(x["a"], x["b"]) for x in map(json.loads, open(log))} if log.exists() else set()
     for i, a in enumerate(ladder):
         for b in ladder[i + 1:i + 3]:
             if (a["id"], b["id"]) in done or (a["id"] in fixed and b["id"] in fixed):
                 continue
-            tc = "official" if (a["id"] in fixed or b["id"] in fixed) else "dev"
+            timed = set(fixed) | set(checks)   # engines that use the clock: their pairs need the official time control
+            tc = "official" if (a["id"] in timed or b["id"] in timed) else "dev"
             if args.only and tc != args.only:
                 continue
             s = match(a["id"], b["id"], args.games, tc=tc, out_dir=ROOT / "calibration" / f"{a['id']}-{b['id']}")
@@ -209,6 +213,10 @@ def calibrate(args):
             print(json.dumps(row), flush=True)
     pairs = [(x["a"], x["b"], x["points"], x["games"]) for x in map(json.loads, open(log))]
     est = fit_ratings(pairs, fixed)
+    for i, ref in checks.items():
+        if i in est:
+            print(f"check {i}: fitted {est[i]} vs published {ref} (difference {est[i] - ref:+d})")
+            data.setdefault("checks", {})[i] = {"fitted": est.pop(i), "published": ref, "date": datetime.date.today().isoformat()}
     for a in ladder:
         if a["id"] in est:
             a["elo"], a["elo_source"] = est[a["id"]], f"fitted from calibration.jsonl ({len(pairs)} pairs) on {datetime.date.today()}"

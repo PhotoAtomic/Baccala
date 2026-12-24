@@ -32,6 +32,7 @@ CCRL 40/4. Engines written by models are often weaker, so the ladder continues b
 | `mm1` | depth-1 material search (greedy capturer) | fitted |
 | `mm2-r25`, `mm2-r10` | depth-2 material alpha-beta, 25% / 10% random moves | fitted |
 | `mm2`, `mm3` | depth-2 / depth-3 material alpha-beta | fitted |
+| `pasteque` | Pasteque 0.0.0 (GPL-3.0), the weakest open-source engine on CCRL 40/4: 349 Elo. Independent check of the low end, not used to fix the scale | published 349 |
 | `sf1320` ... `sf2200` | Stockfish 19, `UCI_LimitStrength=true`, `UCI_Elo` = the number, 1 thread, 16 MB hash | as calibrated by Stockfish |
 
 The `mm` anchors search a fixed depth and ignore the clock, so their strength does not depend on the machine.
