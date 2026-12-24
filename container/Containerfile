@@ -1,0 +1,16 @@
+# Baccalà runtime: pinned Stockfish 19, fastchess 1.8.3-alpha, the 8moves_v3 opening book and the reference anchors.
+# Build from the repository root:  podman build -t localhost/baccala:0.1 -f container/Containerfile .
+# The model's engine always runs as uid 2000 ("player"), with no network, and cannot read /opt/baccala/private
+# (Stockfish and python-chess live there), so it cannot call a stronger engine or a chess library.
+FROM registry.fedoraproject.org/fedora-minimal:44
+RUN microdnf install -y python3 python3-pip util-linux libstdc++ && microdnf clean all \
+ && useradd -u 2000 -M -d /tmp -s /sbin/nologin player
+RUN pip3 install --no-cache-dir --target /opt/baccala/private/pylib chess==1.11.2
+COPY vendor/stage/stockfish /opt/baccala/private/stockfish
+COPY vendor/stage/fastchess /opt/baccala/bin/fastchess
+COPY vendor/stage/8moves_v3.pgn /opt/baccala/book/8moves_v3.pgn
+COPY vendor/stage/STOCKFISH-COPYING.txt vendor/stage/FASTCHESS-LICENSE /opt/baccala/licenses/
+COPY anchors/ /opt/baccala/private/anchors/
+COPY container/player /opt/baccala/bin/player
+RUN chmod 0700 /opt/baccala/private && chmod 0755 /opt/baccala/bin/* && chmod -R a+rX /opt/baccala/book /opt/baccala/licenses
+ENV PATH=/opt/baccala/bin:$PATH

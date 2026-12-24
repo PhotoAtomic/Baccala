@@ -1,0 +1,5 @@
+vendor/
+runs/*/tests/
+matches/
+calibration/
+__pycache__/

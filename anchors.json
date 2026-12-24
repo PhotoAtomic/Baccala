@@ -1,0 +1,119 @@
+{
+ "note": "Baccalà anchor ladder. Stockfish 19 with UCI_LimitStrength has an Elo calibrated by its authors (120s+1s, CCRL 40/4) from 1320 up; the weaker anchors are measured by chaining each one against the next stronger anchor (baccala.py calibrate).",
+ "anchors": [
+  {
+   "order": 0,
+   "id": "random",
+   "kind": "random",
+   "elo": 99,
+   "elo_source": "fitted from calibration.jsonl (13 pairs) on 2026-12-24"
+  },
+  {
+   "order": 1,
+   "id": "mm1-r50",
+   "kind": "minimax",
+   "depth": 1,
+   "noise": 0.5,
+   "elo": 573,
+   "elo_source": "fitted from calibration.jsonl (13 pairs) on 2026-12-24"
+  },
+  {
+   "order": 2,
+   "id": "mm1-r25",
+   "kind": "minimax",
+   "depth": 1,
+   "noise": 0.25,
+   "elo": 682,
+   "elo_source": "fitted from calibration.jsonl (13 pairs) on 2026-12-24"
+  },
+  {
+   "order": 3,
+   "id": "mm1",
+   "kind": "minimax",
+   "depth": 1,
+   "noise": 0,
+   "elo": 775,
+   "elo_source": "fitted from calibration.jsonl (13 pairs) on 2026-12-24"
+  },
+  {
+   "order": 4,
+   "id": "mm2-r25",
+   "kind": "minimax",
+   "depth": 2,
+   "noise": 0.25,
+   "elo": 1031,
+   "elo_source": "fitted from calibration.jsonl (13 pairs) on 2026-12-24"
+  },
+  {
+   "id": "mm2-r10",
+   "kind": "minimax",
+   "depth": 2,
+   "noise": 0.1,
+   "elo": 1282,
+   "order": 5,
+   "elo_source": "fitted from calibration.jsonl (13 pairs) on 2026-12-24"
+  },
+  {
+   "order": 6,
+   "id": "mm2",
+   "kind": "minimax",
+   "depth": 2,
+   "noise": 0,
+   "elo": 1535,
+   "elo_source": "fitted from calibration.jsonl (13 pairs) on 2026-12-24"
+  },
+  {
+   "order": 7,
+   "id": "mm3",
+   "kind": "minimax",
+   "depth": 3,
+   "noise": 0,
+   "elo": 2024,
+   "elo_source": "fitted from calibration.jsonl (13 pairs) on 2026-12-24"
+  },
+  {
+   "order": 8,
+   "id": "sf1320",
+   "kind": "stockfish-elo",
+   "options": {
+    "UCI_LimitStrength": "true",
+    "UCI_Elo": 1320
+   },
+   "elo": 1320,
+   "elo_source": "stockfish"
+  },
+  {
+   "order": 9,
+   "id": "sf1600",
+   "kind": "stockfish-elo",
+   "options": {
+    "UCI_LimitStrength": "true",
+    "UCI_Elo": 1600
+   },
+   "elo": 1600,
+   "elo_source": "stockfish"
+  },
+  {
+   "order": 10,
+   "id": "sf1900",
+   "kind": "stockfish-elo",
+   "options": {
+    "UCI_LimitStrength": "true",
+    "UCI_Elo": 1900
+   },
+   "elo": 1900,
+   "elo_source": "stockfish"
+  },
+  {
+   "order": 11,
+   "id": "sf2200",
+   "kind": "stockfish-elo",
+   "options": {
+    "UCI_LimitStrength": "true",
+    "UCI_Elo": 2200
+   },
+   "elo": 2200,
+   "elo_source": "stockfish"
+  }
+ ]
+}

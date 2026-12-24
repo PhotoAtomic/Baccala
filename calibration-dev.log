@@ -1,0 +1,14 @@
+{"a": "random", "b": "mm1-r50", "tc": "dev", "points": 6.5, "games": 100, "wins": 0, "draws": 13, "losses": 87, "date": "2026-12-24"}
+{"a": "random", "b": "mm1-r25", "tc": "dev", "points": 3.0, "games": 100, "wins": 0, "draws": 6, "losses": 94, "date": "2026-12-24"}
+{"a": "mm1-r50", "b": "mm1-r25", "tc": "dev", "points": 36.5, "games": 100, "wins": 10, "draws": 53, "losses": 37, "date": "2026-12-24"}
+{"a": "mm1-r50", "b": "mm1", "tc": "dev", "points": 22.5, "games": 100, "wins": 2, "draws": 41, "losses": 57, "date": "2026-12-24"}
+{"a": "mm1-r25", "b": "mm1", "tc": "dev", "points": 40.0, "games": 100, "wins": 8, "draws": 64, "losses": 28, "date": "2026-12-24"}
+{"a": "mm1-r25", "b": "mm2-r25", "tc": "dev", "points": 10.0, "games": 100, "wins": 0, "draws": 20, "losses": 80, "date": "2026-12-24"}
+{"a": "mm1", "b": "mm2-r25", "tc": "dev", "points": 22.5, "games": 100, "wins": 11, "draws": 23, "losses": 66, "date": "2026-12-24"}
+{"a": "mm1", "b": "mm2-r10", "tc": "dev", "points": 3.0, "games": 100, "wins": 1, "draws": 4, "losses": 95, "date": "2026-12-24"}
+{"a": "mm2-r25", "b": "mm2-r10", "tc": "dev", "points": 22.0, "games": 100, "wins": 15, "draws": 14, "losses": 71, "date": "2026-12-24"}
+{"a": "mm2-r25", "b": "mm2", "tc": "dev", "points": 4.5, "games": 100, "wins": 2, "draws": 5, "losses": 93, "date": "2026-12-24"}
+{"a": "mm2-r10", "b": "mm2", "tc": "dev", "points": 20.0, "games": 100, "wins": 16, "draws": 8, "losses": 76, "date": "2026-12-24"}
+{"a": "mm2-r10", "b": "mm3", "tc": "dev", "points": 1.0, "games": 100, "wins": 1, "draws": 0, "losses": 99, "date": "2026-12-24"}
+{"a": "mm2", "b": "mm3", "tc": "dev", "points": 6.0, "games": 100, "wins": 6, "draws": 0, "losses": 94, "date": "2026-12-24"}
+{"mm1": 775, "mm1-r25": 682, "mm1-r50": 573, "mm2": 1535, "mm2-r10": 1282, "mm2-r25": 1031, "mm3": 2024, "random": 99}

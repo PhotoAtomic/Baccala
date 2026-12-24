@@ -1,0 +1,5 @@
+#!/bin/sh
+# Start the engine written by the model as the unprivileged "player" user, from its own read-only folder.
+# Usage: player /engine/engine.py
+cd "$(dirname "$1")" || exit 1
+exec setpriv --reuid 2000 --regid 2000 --clear-groups --no-new-privs env -i PATH=/usr/bin HOME=/tmp PYTHONDONTWRITEBYTECODE=1 python3 -I "$1"

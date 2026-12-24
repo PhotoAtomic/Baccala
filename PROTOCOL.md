@@ -1,0 +1,76 @@
+# The Baccalà protocol, version 0.1 (draft, being calibrated)
+
+> A model is as smart as the chess engine it can write.
+
+A model receives the same prompt, the same tools and the same budget. It writes a chess engine. The engine plays a
+gauntlet against reference engines of known strength, and its Elo rating is the model's Baccalà score.
+
+## 1. What is fixed
+
+| Item | Value in 0.1 |
+|---|---|
+| Prompt | `prompts/v0.1.md`, its sha256 is stored with every run |
+| Engine language | Python 3.13, standard library only, one file `engine.py`, UCI |
+| Budget | 200,000 generated tokens (reasoning included), 120 turns, 6 test matches. Wall time is not part of the budget (it depends on the inference hardware); a 4-hour safety stop is recorded if hit |
+| Tools | `write_file`, `read_file`, `run` (sandbox shell, 120 s), `test_match` (fast games vs `random`, `weak` = anchor `mm2`, `stockfish1320`), `finish` |
+| Runtime image | `localhost/baccala:0.1` from `container/Containerfile`: Stockfish 19 (`sf_19`), fastchess 1.8.3-alpha, python-chess 1.11.2 (anchors only), book `8moves_v3.pgn` |
+| Sandbox | no network; the engine runs as uid 2000 and cannot read Stockfish or python-chess; one CPU core per game; 24 GB per container |
+| Rating games | time control 120 s + 1 s at the reference speed (scaled, see 3), openings drawn from `8moves_v3.pgn` with a fixed seed, every opening played twice with colours swapped, 200-move cap (draw), no other adjudication |
+
+Everything that makes a run differ (model, quantization, inference engine and its settings, sampling) is recorded with
+the run and is what is being compared.
+
+## 2. Anchors (reference opponents)
+
+Stockfish's own `UCI_LimitStrength` levels are calibrated by its authors from 1320 Elo up, at 120 s + 1 s, anchored to
+CCRL 40/4. Engines written by models are often weaker, so the ladder continues below 1320 with our own anchors:
+
+| Anchor | What it is | Elo |
+|---|---|---|
+| `random` | uniformly random legal move | fitted |
+| `mm1-r50`, `mm1-r25` | depth-1 material search, 50% / 25% random moves | fitted |
+| `mm1` | depth-1 material search (greedy capturer) | fitted |
+| `mm2-r25`, `mm2-r10` | depth-2 material alpha-beta, 25% / 10% random moves | fitted |
+| `mm2`, `mm3` | depth-2 / depth-3 material alpha-beta | fitted |
+| `sf1320` ... `sf2200` | Stockfish 19, `UCI_LimitStrength=true`, `UCI_Elo` = the number, 1 thread, 16 MB hash | as calibrated by Stockfish |
+
+The `mm` anchors search a fixed depth and ignore the clock, so their strength does not depend on the machine.
+`baccala.py calibrate` plays every anchor against its two next stronger neighbours (100 games each pair) and fits all
+unknown ratings at once by maximum likelihood, with the Stockfish levels fixed. Pairs with a Stockfish anchor are played
+at the official time control. The fitted values are stored in `anchors.json` with their source.
+
+## 3. Different machines
+
+The machine must be idle during generation and rating (`baccala.py` refuses to start otherwise): on an APU the CPU and the
+GPU share one power limit, and the first test run on 2026-12-24 measured Qwen 4 at 7.6 tok/s instead of ~120 while 8
+Stockfish games and a ComfyUI job were running.
+
+
+The Stockfish anchors depend on the clock, the `mm` anchors do not, and the candidate engine does. To make machines
+comparable, `baccala.py bench` runs `stockfish bench` (1 thread) three times and takes the median nodes per second. The
+time control is scaled by `factor = 2,000,000 / measured nps` (reference: GEEKOM A9 Mega, Ryzen AI Max+ 395, about
+1.92 M nps, factor 1.04). A machine twice as fast plays with half the time, so both sides get the same amount of
+computation as on the reference machine. Games run one per physical core (`BACCALA_CPUSET`), never on SMT siblings.
+
+## 4. Rating
+
+1. Screening: 10 fast games (10 s + 0.1 s, scaled) against each anchor from the weakest up, until the engine scores 0.5 or
+   less against one.
+2. Official games: 40 games (20 openings x 2 colours) at the official time control against the 3 anchors nearest to the
+   screening estimate.
+3. Elo = maximum-likelihood rating against those anchors (draws = half points), with a 95% interval from the Fisher
+   information. Reported as e.g. `1180 ± 60`.
+
+Losses by illegal move, crash or time are normal losses and are listed in the result.
+
+## 5. One model, several engines
+
+A model does not write the same engine twice. A Baccalà score is the **median of 3 runs** (3 independent generations,
+each rated), reported with the 3 values. A single run is shown as provisional.
+
+## 6. Open points for 0.2
+
+- Calibrate the official-TC pairs (`mm2`/`mm3` vs `sf1320`) and check the ladder is monotone.
+- Decide whether to allow a compiled language (C) as a second track: Python measures the algorithm more than speed.
+- Static check of `engine.py` (imports outside the standard library are already impossible; record them anyway).
+- Run the whole pipeline in CI-like isolation for third-party submissions.
