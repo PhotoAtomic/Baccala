@@ -7,3 +7,4 @@ runs-*.log
 pipeline-*.log
 runs/_invalid/
 runs/*/rating/
+calibration-*.log

@@ -12,12 +12,13 @@ import urllib.error
 import argparse, datetime, hashlib, json, math, os, pathlib, re, shlex, statistics, subprocess, sys, time, urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent
-IMAGE = "localhost/baccala:0.1"
+IMAGE = os.environ.get("BACCALA_IMAGE", "ghcr.io/photoatomic/baccala:0.1")   # or a local build (container/Containerfile)
 PROTOCOL = "0.1"
 REF_NPS = 2_000_000          # Stockfish 19 bench, 1 thread, on the reference machine (GEEKOM A9 Mega, Ryzen AI Max+ 395)
 TC = {"official": (120.0, 1.0), "dev": (10.0, 0.1)}   # seconds + increment at REF_NPS; official = Stockfish UCI_Elo calibration TC
 CPUSET = os.environ.get("BACCALA_CPUSET", "0-15")     # one logical CPU per physical core on the reference machine
 SF = "/opt/baccala/private/stockfish"
+SERVER_CONTAINERS = set(filter(None, os.environ.get("BACCALA_SERVER_CONTAINERS", "").split(",")))   # containers allowed during idle checks (the model server)
 
 
 def ncpus():
@@ -296,7 +297,7 @@ def idle_check():
     """The machine must be idle: on an APU the CPU and the GPU share one power limit, so any other load slows both."""
     load = os.getloadavg()[0]
     busy = [l.split()[0] for l in subprocess.run(["podman", "ps", "--format", "{{.Names}}"], capture_output=True, text=True).stdout.split()
-            if not l.startswith("swap-")]
+            if not l.startswith("swap-") and l not in SERVER_CONTAINERS]
     if load > 3 or busy:
         sys.exit(f"Machine not idle (load {load:.1f}, containers {busy}): not starting. Stop them or pass --force.")
 
