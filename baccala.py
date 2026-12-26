@@ -450,7 +450,7 @@ def main():
     c = sub.add_parser("calibrate"); c.add_argument("--games", type=int, default=100); c.add_argument("--only", choices=["dev", "official"])
     g = sub.add_parser("generate"); g.add_argument("--model", required=True); g.add_argument("--run", required=True)
     g.add_argument("--endpoint", default="http://127.0.0.1:8090"); g.add_argument("--max-tokens", type=int, default=200000)
-    g.add_argument("--minutes", type=int, default=240); g.add_argument("--tests", type=int, default=6); g.add_argument("--turns", type=int, default=120); g.add_argument("--force", action="store_true")
+    g.add_argument("--minutes", type=int, default=240); g.add_argument("--tests", type=int, default=6); g.add_argument("--turns", type=int, default=400); g.add_argument("--force", action="store_true")
     r = sub.add_parser("rate"); r.add_argument("--run", required=True); r.add_argument("--games", type=int, default=40); r.add_argument("--tc", default="official"); r.add_argument("--force", action="store_true")
     a = ap.parse_args()
     if a.cmd == "bench": bench()
