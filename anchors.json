@@ -5,8 +5,8 @@
    "order": 0,
    "id": "random",
    "kind": "random",
-   "elo": 99,
-   "elo_source": "fitted from calibration.jsonl (13 pairs) on 2026-12-24"
+   "elo": -755,
+   "elo_source": "fitted from calibration.jsonl (20 pairs) on 2026-12-26"
   },
   {
    "order": 1,
@@ -14,8 +14,8 @@
    "kind": "minimax",
    "depth": 1,
    "noise": 0.5,
-   "elo": 573,
-   "elo_source": "fitted from calibration.jsonl (13 pairs) on 2026-12-24"
+   "elo": -281,
+   "elo_source": "fitted from calibration.jsonl (20 pairs) on 2026-12-26"
   },
   {
    "order": 2,
@@ -23,8 +23,8 @@
    "kind": "minimax",
    "depth": 1,
    "noise": 0.25,
-   "elo": 682,
-   "elo_source": "fitted from calibration.jsonl (13 pairs) on 2026-12-24"
+   "elo": -172,
+   "elo_source": "fitted from calibration.jsonl (20 pairs) on 2026-12-26"
   },
   {
    "order": 3,
@@ -32,8 +32,8 @@
    "kind": "minimax",
    "depth": 1,
    "noise": 0,
-   "elo": 775,
-   "elo_source": "fitted from calibration.jsonl (13 pairs) on 2026-12-24"
+   "elo": -79,
+   "elo_source": "fitted from calibration.jsonl (20 pairs) on 2026-12-26"
   },
   {
    "order": 4,
@@ -51,17 +51,17 @@
    "kind": "minimax",
    "depth": 2,
    "noise": 0.25,
-   "elo": 1031,
-   "elo_source": "fitted from calibration.jsonl (13 pairs) on 2026-12-24"
+   "elo": 160,
+   "elo_source": "fitted from calibration.jsonl (20 pairs) on 2026-12-26"
   },
   {
    "id": "mm2-r10",
    "kind": "minimax",
    "depth": 2,
    "noise": 0.1,
-   "elo": 1282,
+   "elo": 385,
    "order": 6,
-   "elo_source": "fitted from calibration.jsonl (13 pairs) on 2026-12-24"
+   "elo_source": "fitted from calibration.jsonl (20 pairs) on 2026-12-26"
   },
   {
    "order": 7,
@@ -69,8 +69,8 @@
    "kind": "minimax",
    "depth": 2,
    "noise": 0,
-   "elo": 1535,
-   "elo_source": "fitted from calibration.jsonl (13 pairs) on 2026-12-24"
+   "elo": 648,
+   "elo_source": "fitted from calibration.jsonl (20 pairs) on 2026-12-26"
   },
   {
    "order": 8,
@@ -78,8 +78,8 @@
    "kind": "minimax",
    "depth": 3,
    "noise": 0,
-   "elo": 2024,
-   "elo_source": "fitted from calibration.jsonl (13 pairs) on 2026-12-24"
+   "elo": 1081,
+   "elo_source": "fitted from calibration.jsonl (20 pairs) on 2026-12-26"
   },
   {
    "order": 9,
@@ -125,5 +125,12 @@
    "elo": 2200,
    "elo_source": "stockfish"
   }
- ]
+ ],
+ "checks": {
+  "pasteque": {
+   "fitted": 154,
+   "published": 349,
+   "date": "2026-12-26"
+  }
+ }
 }

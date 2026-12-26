@@ -11,3 +11,10 @@
 {"a": "mm2-r10", "b": "mm2", "tc": "dev", "points": 20.0, "games": 100, "wins": 16, "draws": 8, "losses": 76, "date": "2026-12-24"}
 {"a": "mm2-r10", "b": "mm3", "tc": "dev", "points": 1.0, "games": 100, "wins": 1, "draws": 0, "losses": 99, "date": "2026-12-24"}
 {"a": "mm2", "b": "mm3", "tc": "dev", "points": 6.0, "games": 100, "wins": 6, "draws": 0, "losses": 94, "date": "2026-12-24"}
+{"a": "mm1-r25", "b": "pasteque", "tc": "official", "points": 6.5, "games": 40, "wins": 1, "draws": 11, "losses": 28, "date": "2026-12-26"}
+{"a": "mm1", "b": "pasteque", "tc": "official", "points": 11.0, "games": 40, "wins": 4, "draws": 14, "losses": 22, "date": "2026-12-26"}
+{"a": "pasteque", "b": "mm2-r25", "tc": "official", "points": 19.5, "games": 40, "wins": 16, "draws": 7, "losses": 17, "date": "2026-12-26"}
+{"a": "pasteque", "b": "mm2-r10", "tc": "official", "points": 12.5, "games": 40, "wins": 9, "draws": 7, "losses": 24, "date": "2026-12-26"}
+{"a": "mm2", "b": "sf1320", "tc": "official", "points": 4.0, "games": 75, "wins": 4, "draws": 0, "losses": 71, "date": "2026-12-26"}
+{"a": "mm3", "b": "sf1320", "tc": "official", "points": 7.5, "games": 40, "wins": 7, "draws": 1, "losses": 32, "date": "2026-12-26"}
+{"a": "mm3", "b": "sf1600", "tc": "official", "points": 0.0, "games": 40, "wins": 0, "draws": 0, "losses": 40, "date": "2026-12-26"}
