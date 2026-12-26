@@ -1,0 +1,37 @@
+{
+ "protocol": "0.1",
+ "model": "qwen4-35b-a3b",
+ "endpoint": "http://127.0.0.1:8090",
+ "prompt_sha256": "03191cf9968cdbaea0967654e758ce05b2059908d7ec16ef6c8ecf29a3679200",
+ "budget": {
+  "completion_tokens": 200000,
+  "minutes": 240,
+  "tests": 6,
+  "turns": 400
+ },
+ "started": "2026-12-26T14:17:58",
+ "machine": {
+  "nps_runs": [
+   1942389,
+   1911180,
+   1918519
+  ],
+  "nps": 1918519,
+  "ref_nps": 2000000,
+  "factor": 1.042,
+  "date": "2026-12-24",
+  "cpu": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S"
+ },
+ "summary": "Built a complete UCI chess engine in pure Python (engine.py, ~925 lines). \n\n**Correctness (verified extensively):**\n- 0x88 board representation, full move generation with castling, en passant, promotions\n- Move generation validated against known perft values (startpos d1-d3: 20/400/8890; Kiwipete d1: 48; position-3 d1: 14) and through extensive random-position audits (make/unmake state restoration, key consistency)\n- Fixed critical bugs found during testing: king-tracking (`abs(p)==KING`), after-make legality checks (test the mover's king, not the side-to-move), UCI move-string mapping, FEN parsing with spaces, en-passant capture square\n- Handles terminal positions: checkmate/stalemate/fifty-move \u2192 `bestmove 0000`\n- Draw detection: threefold repetition (key history within fifty-move window) and fifty-move rule\n- Robust to malformed input (illegal moves in position lists are skipped, not crashing)\n\n**Safety (the highest priority):**\n- Time management with large safety margin (~4s/move on a 2-min clock, capped at 45% of remaining time)\n- Safety net: final bestmove is always validated against the truly-legal move list; falls back to first legal move if search returns garbage\n- Non-blocking UCI reader thread; `go infinite` + `stop` works\n- Audited 30+ full games (80+ plies each) with zero illegal moves and zero crashes\n\n**Strength:**\n- Alpha-beta with iterative deepening, quiescence search, transposition table, killer moves, history heuristic, MVV-LVA ordering\n- Material + piece-square-table evaluation plus bishop pair, doubled/isolated pawns\n- Small opening book for sensible early play (e.g., Ruy Lopez setup)\n- Speed is limited by pure-Python move generation (~100k nodes/sec), so it searches ~4-5 plies; plays coherent, non-suicidal chess but is not strong\n\nThe engine never makes an illegal move, never crashes, and never flags in the flag-drop \u2014 the primary risks in the benchmark are avoided.",
+ "stopped_by": "finished",
+ "used": {
+  "completion_tokens": 174875,
+  "prompt_tokens": 204522,
+  "turns": 328,
+  "tests": 6,
+  "tool_calls": 328
+ },
+ "minutes": 60.5,
+ "engine_sha256": "667c16292ef658a764406fa49bc8dbe82fc7c8a31d1bd1aa5ad6aa6e2baafd74",
+ "engine_lines": 926
+}

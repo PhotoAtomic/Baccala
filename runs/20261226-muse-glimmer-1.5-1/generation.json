@@ -1,0 +1,37 @@
+{
+ "protocol": "0.1",
+ "model": "muse-glimmer-1.5",
+ "endpoint": "http://127.0.0.1:8090",
+ "prompt_sha256": "03191cf9968cdbaea0967654e758ce05b2059908d7ec16ef6c8ecf29a3679200",
+ "budget": {
+  "completion_tokens": 200000,
+  "minutes": 240,
+  "tests": 6,
+  "turns": 400
+ },
+ "started": "2026-12-26T15:18:28",
+ "machine": {
+  "nps_runs": [
+   1942389,
+   1911180,
+   1918519
+  ],
+  "nps": 1918519,
+  "ref_nps": 2000000,
+  "factor": 1.042,
+  "date": "2026-12-24",
+  "cpu": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S"
+ },
+ "summary": "Built a complete UCI chess engine in Python (single file, stdlib only). Key features: 0-127 piece encoding with make/unmake, incremental Zobrist hashing, TT, quiescence search, null-move pruning, LMR, killers/history ordering, PST evaluation with passed-pawn/doubled/isolated bonuses and endgame king tables. Handles all UCI commands including go infinite/stop (with buffered stdin handling so no commands are lost), clock-based time management, and a final legality safety net on bestmove. Verified against 5 standard perft positions, an independent slow move generator over ~290 plies of self-play, and scored 4/4 vs random, 6/0 vs weak, and 5.5/6 vs Stockfish 1320.",
+ "stopped_by": "finished",
+ "used": {
+  "completion_tokens": 71797,
+  "prompt_tokens": 60114,
+  "turns": 41,
+  "tests": 4,
+  "tool_calls": 42
+ },
+ "minutes": 41.6,
+ "engine_sha256": "765265661c03693c916516b82fdb7879d5f6f1cb3dac65794871605e688f39e2",
+ "engine_lines": 1106
+}
