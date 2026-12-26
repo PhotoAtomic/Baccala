@@ -79,8 +79,8 @@ normal run.
 
 ## Submit results
 
-The site [worksonmy.com/benchmark](https://worksonmy.com/benchmark/) explains which data to send and how; see its
-`METODO.md`. In short, open a pull request with these items:
+The site [worksonmy.com/benchmark](https://worksonmy.com/benchmark/) explains which data to send and how; see
+[METHOD.md](https://worksonmy.com/benchmark/METHOD.md). In short, open a pull request with these items:
 - each run's `generation.json` and `rating.json`;
 - the engine;
 - the transcript;
