@@ -8,6 +8,7 @@ Commands (run from the repository root, see README.md and PROTOCOL.md):
   generate --model M --run DIR   let a model write runs/DIR/engine/engine.py through the agent loop
   rate --run DIR                 gauntlet of the engine against the anchors -> Elo with 95% interval (runs/DIR/rating.json)
 """
+import urllib.error
 import argparse, datetime, hashlib, json, math, os, pathlib, re, shlex, statistics, subprocess, sys, time, urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent
@@ -237,6 +238,7 @@ TOOLS = [
     {"type": "function", "function": {"name": "finish", "description": "Declare the engine finished. Your engine.py at this moment is the one that will be rated.",
      "parameters": {"type": "object", "properties": {"summary": {"type": "string"}}, "required": ["summary"]}}},
 ]
+TURN_TOKENS = 32768   # completion tokens per answer (reasoning included)
 TEST_OPPONENTS = {"random": "random", "weak": "mm2", "stockfish1320": "sf1320"}
 
 
@@ -307,7 +309,7 @@ def generate(args):
     work.mkdir(parents=True, exist_ok=False)
     os.chmod(work, 0o777)
     prompt = (ROOT / "prompts" / f"v{PROTOCOL}.md").read_text()
-    prompt = prompt.replace("{TOKENS}", str(args.max_tokens)).replace("{MINUTES}", str(args.minutes)).replace("{TESTS}", str(args.tests))
+    prompt = prompt.replace("{TOKENS}", str(args.max_tokens)).replace("{MINUTES}", str(args.minutes)).replace("{TESTS}", str(args.tests)).replace("{TURNS}", str(args.turns)).replace("{TURN_TOKENS}", str(TURN_TOKENS))
     messages = [{"role": "user", "content": prompt}]
     log = open(run / "transcript.jsonl", "w")
     meta = {"protocol": PROTOCOL, "model": args.model, "endpoint": args.endpoint, "prompt_sha256": hashlib.sha256(prompt.encode()).hexdigest(),
@@ -320,13 +322,26 @@ def generate(args):
         if left_tokens <= 0: stop = "token budget"; break
         if time.time() - t0 > args.minutes * 60: stop = "time budget"; break
         if used["turns"] >= args.turns: stop = "turn budget"; break
-        r = chat(args.endpoint, args.model, messages, min(32768, left_tokens), progress=run / "progress.txt")
+        for attempt in range(3):   # a server error is the harness's problem, not the model's: retry before giving up
+            try:
+                r = chat(args.endpoint, args.model, messages, min(TURN_TOKENS, left_tokens), progress=run / "progress.txt")
+                break
+            except (urllib.error.URLError, ConnectionError, TimeoutError) as e:
+                err = f"{type(e).__name__}: {e}"; time.sleep(30)
+        else:
+            stop = f"server error ({err})"; break
         used["turns"] += 1
         u = r.get("usage", {})
         used["completion_tokens"] += u.get("completion_tokens", 0); used["prompt_tokens"] = u.get("prompt_tokens", 0)
         msg = r["choices"][0]["message"]
         log.write(json.dumps({"t": round(time.time() - t0), "seconds": r["seconds"], "usage": u, "message": msg}) + "\n"); log.flush()
         keep = {"role": "assistant", "content": msg.get("content") or ""}
+        bad = set()
+        for c in msg.get("tool_calls") or []:   # a call cut by the per-turn limit has broken JSON: the chat template cannot render it
+            try:
+                json.loads(c["function"]["arguments"] or "{}")
+            except json.JSONDecodeError:
+                bad.add(c.get("id", "")); c["function"]["arguments"] = "{}"
         if msg.get("tool_calls"):
             keep["tool_calls"] = msg["tool_calls"]
         messages.append(keep)
@@ -338,6 +353,9 @@ def generate(args):
             used["tool_calls"] += 1
             name = c["function"]["name"]
             try:
+                if c.get("id", "") in bad:
+                    raise ValueError(f"the arguments of this call were cut off: one answer can be at most {TURN_TOKENS} tokens "
+                                     "including reasoning. Write the engine in smaller pieces or think more briefly.")
                 a = json.loads(c["function"]["arguments"] or "{}")
                 if name == "write_file":
                     p = safe_path(work, a["path"]); p.parent.mkdir(parents=True, exist_ok=True); p.write_text(a["content"]); os.chmod(p, 0o666)
@@ -401,6 +419,13 @@ def rate(args):
         print("screen", a["id"], s["score_a"], flush=True)
         if s["score_a"]["points"] <= 0.5:
             break
+    if len(screen) == 1 and screen[ladder[0]["id"]]["points"] <= 0.5:   # not better than the random mover: no Elo on this ladder
+        res = {"protocol": PROTOCOL, "elo": None, "ci95": None, "below_ladder": True,
+               "note": f"scored {screen[ladder[0]['id']]['points']}/{screen[ladder[0]['id']]['games']} against {ladder[0]['id']}, the lowest anchor",
+               "screening": screen, "machine": json.loads((ROOT / "machine.json").read_text()), "date": datetime.date.today().isoformat()}
+        (run / "rating.json").write_text(json.dumps(res, indent=1) + "\n")
+        print(json.dumps({"elo": None, "below_ladder": True}))
+        return
     est, _ = elo_mle([(a["elo"], screen[a["id"]]["points"], screen[a["id"]]["games"]) for a in ladder if a["id"] in screen])
     near = sorted(ladder, key=lambda a: abs(a["elo"] - est))[:3]
     rows, detail = [], {}

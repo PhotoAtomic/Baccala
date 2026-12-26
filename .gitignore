@@ -5,3 +5,4 @@ calibration/
 __pycache__/
 runs-*.log
 pipeline-*.log
+runs/_invalid/
