@@ -3,3 +3,5 @@ runs/*/tests/
 matches/
 calibration/
 __pycache__/
+runs-*.log
+pipeline-*.log

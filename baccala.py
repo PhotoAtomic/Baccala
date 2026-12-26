@@ -28,7 +28,7 @@ def ncpus():
 
 
 def podman(args, mounts=(), check=True, capture=True, timeout=None):
-    cmd = ["podman", "run", "--rm", "--network", "none", "--cpuset-cpus", CPUSET, "--memory", "24g", "--pids-limit", "4096"]
+    cmd = ["podman", "run", "--rm", "--init", "--network", "none", "--cpuset-cpus", CPUSET, "--memory", "24g", "--pids-limit", "4096"]
     for host, guest, mode in mounts:
         cmd += ["-v", f"{host}:{guest}:{mode},Z"]
     return subprocess.run(cmd + [IMAGE] + args, check=check, capture_output=capture, text=True, timeout=timeout)
@@ -393,7 +393,7 @@ def rate(args):
     if not args.force:
         idle_check()
     run = ROOT / "runs" / args.run
-    ladder = sorted(anchors(), key=lambda a: a["order"])
+    ladder = sorted((a for a in anchors() if a.get("elo_source") != "ccrl"), key=lambda a: a["order"])   # ccrl anchors are scale checks, not rating anchors
     screen = {}
     for a in ladder:   # screening at the fast time control, 10 games per anchor, stop once clearly outclassed
         s = match("candidate", a["id"], 10, tc="dev", run_dir=run, out_dir=run / "rating" / f"screen-{a['id']}")
