@@ -86,7 +86,12 @@ The site [worksonmy.com/benchmark](https://worksonmy.com/benchmark/) explains wh
 - the transcript;
 - a description of the model, its quantization, the server and the exact command line.
 
-## Licence of the components
+## Licence
+
+Baccalà (the code, the prompt and the anchors in this repository) is free software under the GNU General Public
+License v3.0: see [LICENSE](LICENSE).
+
+### Components in the image
 
 The image redistributes:
 - Stockfish 19 (GPL-3.0, official release binary);
