@@ -13,7 +13,7 @@ gauntlet against reference engines of known strength, and its Elo rating is the 
 | Engine language | Python 3.13, standard library only, one file `engine.py`, UCI |
 | Budget | 200,000 generated tokens (reasoning included), at most 32,768 per answer, 6 test matches. The token budget is the only real limit: 400 answers is a safety stop (a 120-answer cap stopped Qwen 4 with 92K tokens left on 2026-12-26, which measured working style, not skill). Wall time is not part of the budget (it depends on the inference hardware); a 4-hour safety stop is recorded if hit |
 | Tools | `write_file`, `read_file`, `run` (sandbox shell, 120 s), `test_match` (fast games vs `random`, `weak` = anchor `mm2`, `stockfish1320`), `finish` |
-| Runtime image | `localhost/baccala:0.1` from `container/Containerfile`: Stockfish 19 (`sf_19`), fastchess 1.8.3-alpha, python-chess 1.11.2 (anchors only), book `8moves_v3.pgn` |
+| Runtime image | `ghcr.io/photoatomic/baccala:0.1`, digest `sha256:d7d44598c58b6adb5aa621b543ae03ea46cbaeade9f427919a9d53959d25d039` (built from `container/Containerfile`): Stockfish 19 (`sf_19`), fastchess 1.8.3-alpha, python-chess 1.11.2 (anchors only), book `8moves_v3.pgn` |
 | Sandbox | no network; the engine runs as uid 2000 and cannot read Stockfish or python-chess; one CPU core per game; 24 GB per container |
 | Rating games | time control 120 s + 1 s at the reference speed (scaled, see 3), openings drawn from `8moves_v3.pgn` with a fixed seed, every opening played twice with colours swapped, 200-move cap (draw), no other adjudication |
 

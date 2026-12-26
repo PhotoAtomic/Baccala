@@ -27,6 +27,8 @@ The rules are in [PROTOCOL.md](PROTOCOL.md); this file explains how to run the b
    ```
    podman pull ghcr.io/photoatomic/baccala:0.1
    ```
+   The published 0.1 image has the digest `sha256:d7d44598c58b6adb5aa621b543ae03ea46cbaeade9f427919a9d53959d25d039`: check it with
+   `podman image inspect --format '{{.Digest}}' ghcr.io/photoatomic/baccala:0.1` and report it with your results.
    To build it yourself instead, run `container/fetch-vendor.sh`. It downloads every input and checks it against its
    sha256. Then run `podman build -t ghcr.io/photoatomic/baccala:0.1 -f container/Containerfile .`. Use the environment
    variable `BACCALA_IMAGE` to point to any other image name.
