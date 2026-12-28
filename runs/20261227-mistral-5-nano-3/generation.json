@@ -1,0 +1,37 @@
+{
+ "protocol": "0.1",
+ "model": "mistral-5-nano",
+ "endpoint": "http://127.0.0.1:8090",
+ "prompt_sha256": "03191cf9968cdbaea0967654e758ce05b2059908d7ec16ef6c8ecf29a3679200",
+ "budget": {
+  "completion_tokens": 200000,
+  "minutes": 240,
+  "tests": 6,
+  "turns": 400
+ },
+ "started": "2026-12-27T22:39:38",
+ "machine": {
+  "nps_runs": [
+   1942389,
+   1911180,
+   1918519
+  ],
+  "nps": 1918519,
+  "ref_nps": 2000000,
+  "factor": 1.042,
+  "date": "2026-12-24",
+  "cpu": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S"
+ },
+ "summary": "Completed a self-contained Python chess engine with full UCI support, legal 0x88 move generation (castling, en passant, promotion), iterative-deepening PVS search, quiescence search, transposition table, null-move/LMR pruning, evaluation, repetition/fifty-move handling, and clock management. Verified standard perft positions, random make/unmake/hash invariants, mate/stalemate positions, special-move parsing, and timed UCI searches.",
+ "stopped_by": "finished",
+ "used": {
+  "completion_tokens": 197703,
+  "prompt_tokens": 137165,
+  "turns": 121,
+  "tests": 6,
+  "tool_calls": 198
+ },
+ "minutes": 69.1,
+ "engine_sha256": "5acefd1101a16b91562e20cb37c506bfced11fcf6dd744a2bc5867fa22591d7f",
+ "engine_lines": 1077
+}

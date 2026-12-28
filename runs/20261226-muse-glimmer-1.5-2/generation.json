@@ -1,0 +1,37 @@
+{
+ "protocol": "0.1",
+ "model": "muse-glimmer-1.5",
+ "endpoint": "http://127.0.0.1:8090",
+ "prompt_sha256": "03191cf9968cdbaea0967654e758ce05b2059908d7ec16ef6c8ecf29a3679200",
+ "budget": {
+  "completion_tokens": 200000,
+  "minutes": 240,
+  "tests": 6,
+  "turns": 400
+ },
+ "started": "2026-12-27T00:15:13",
+ "machine": {
+  "nps_runs": [
+   1942389,
+   1911180,
+   1918519
+  ],
+  "nps": 1918519,
+  "ref_nps": 2000000,
+  "factor": 1.042,
+  "date": "2026-12-24",
+  "cpu": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S"
+ },
+ "summary": "Wrote a complete bitboard chess engine in engine.py (1564 lines, Python stdlib only) implementing full UCI (uci/isready/ucinewgame/position startpos & fen with moves, go with wtime/btime/winc/binc/movestogo/movetime/depth/infinite+stop, quit), correct chess rules (castling, en passant, promotions, check/mate/stalemate, repetition, 50-move, insufficient material), and a strong search: alpha-beta with PVS, iterative deepening, aspiration windows, transposition table, null-move pruning, check extensions, late-move reductions, killers/history, pin-based legal move generation, quiescence with delta pruning and SEE-based capture pruning/ordering, and a PST + pawn-structure evaluation (~35k nps). All standard perft test positions pass exactly; verified mate-in-1, infinite/stop, clock and movetime handling, and robustness via random-position stress tests. Test matches: 4/4 vs random, 6/6 vs weak, 4/6 then 3.5/4 vs Stockfish 1320.",
+ "stopped_by": "finished",
+ "used": {
+  "completion_tokens": 102225,
+  "prompt_tokens": 101612,
+  "turns": 90,
+  "tests": 6,
+  "tool_calls": 91
+ },
+ "minutes": 75.7,
+ "engine_sha256": "5fedcbc154e4772a2a25fcece469b315cdab1e58f1c310804e3f02bfa9d21cf4",
+ "engine_lines": 1564
+}

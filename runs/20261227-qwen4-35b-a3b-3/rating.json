@@ -1,0 +1,29 @@
+{
+ "protocol": "0.1",
+ "elo": null,
+ "ci95": null,
+ "below_ladder": true,
+ "note": "scored 0.0/10 against random, the lowest anchor",
+ "screening": {
+  "random": {
+   "points": 0.0,
+   "games": 10,
+   "wins": 0,
+   "draws": 0,
+   "losses": 10
+  }
+ },
+ "machine": {
+  "nps_runs": [
+   1942389,
+   1911180,
+   1918519
+  ],
+  "nps": 1918519,
+  "ref_nps": 2000000,
+  "factor": 1.042,
+  "date": "2026-12-24",
+  "cpu": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S"
+ },
+ "date": "2026-12-28"
+}

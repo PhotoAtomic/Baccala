@@ -1,0 +1,36 @@
+{
+ "protocol": "0.1",
+ "model": "qwen4-35b-a3b",
+ "endpoint": "http://127.0.0.1:8090",
+ "prompt_sha256": "03191cf9968cdbaea0967654e758ce05b2059908d7ec16ef6c8ecf29a3679200",
+ "budget": {
+  "completion_tokens": 200000,
+  "minutes": 240,
+  "tests": 6,
+  "turns": 400
+ },
+ "started": "2026-12-28T01:35:28",
+ "machine": {
+  "nps_runs": [
+   1942389,
+   1911180,
+   1918519
+  ],
+  "nps": 1918519,
+  "ref_nps": 2000000,
+  "factor": 1.042,
+  "date": "2026-12-24",
+  "cpu": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S"
+ },
+ "stopped_by": "token budget",
+ "used": {
+  "completion_tokens": 200000,
+  "prompt_tokens": 331697,
+  "turns": 322,
+  "tests": 0,
+  "tool_calls": 322
+ },
+ "minutes": 25.1,
+ "engine_sha256": "02b57dbb66573d82b7358f573bc653253a1447e8813c7fd74f4bd08c34ca85b9",
+ "engine_lines": 858
+}

@@ -240,6 +240,7 @@ TOOLS = [
      "parameters": {"type": "object", "properties": {"summary": {"type": "string"}}, "required": ["summary"]}}},
 ]
 TURN_TOKENS = 32768   # completion tokens per answer (reasoning included)
+STALL_SECONDS = 900   # no token for this long = stalled server (a cold prefill of the whole context stays well below)
 TEST_OPPONENTS = {"random": "random", "weak": "mm2", "stockfish1320": "sf1320"}
 
 
@@ -266,8 +267,11 @@ def chat(endpoint, model, messages, max_tokens, progress=None):
             "stream_options": {"include_usage": True}}
     req = urllib.request.Request(f"{endpoint}/v1/chat/completions", json.dumps(body).encode(), {"Content-Type": "application/json"})
     msg, calls, usage, n, t0 = {"content": "", "reasoning_content": ""}, {}, {}, 0, time.time()
-    with urllib.request.urlopen(req, timeout=7200) as resp:
+    last = time.time()   # a server that keeps the stream open without producing tokens is stalled
+    with urllib.request.urlopen(req, timeout=STALL_SECONDS) as resp:
         for raw in resp:
+            if time.time() - last > STALL_SECONDS:
+                raise TimeoutError(f"no tokens for {STALL_SECONDS} s")
             line = raw.decode(errors="replace").strip()
             if not line.startswith("data:") or line == "data: [DONE]":
                 continue
@@ -277,14 +281,14 @@ def chat(endpoint, model, messages, max_tokens, progress=None):
                 d = ch.get("delta", {})
                 for k in ("content", "reasoning_content"):
                     if d.get(k):
-                        msg[k] += d[k]; n += 1
+                        msg[k] += d[k]; n += 1; last = time.time()
                 for tc in d.get("tool_calls") or []:
                     c = calls.setdefault(tc.get("index", 0), {"id": "", "type": "function", "function": {"name": "", "arguments": ""}})
                     c["id"] = tc.get("id") or c["id"]
                     f = tc.get("function") or {}
                     c["function"]["name"] += f.get("name") or ""
                     c["function"]["arguments"] += f.get("arguments") or ""
-                    n += 1
+                    n += 1; last = time.time()
             if progress and n % 200 == 0:
                 pathlib.Path(progress).write_text(f"{n} chunks, {n / max(time.time() - t0, 1):.1f}/s\n")
     if calls:
@@ -328,7 +332,11 @@ def generate(args):
                 r = chat(args.endpoint, args.model, messages, min(TURN_TOKENS, left_tokens), progress=run / "progress.txt")
                 break
             except (urllib.error.URLError, ConnectionError, TimeoutError) as e:
-                err = f"{type(e).__name__}: {e}"; time.sleep(30)
+                err = f"{type(e).__name__}: {e}"
+                try:   # a stalled or crashed server: ask llama-swap (when that is the endpoint) to restart it
+                    urllib.request.urlopen(f"{args.endpoint}/unload", timeout=60).read()
+                except Exception: pass
+                time.sleep(30)
         else:
             stop = f"server error ({err})"; break
         used["turns"] += 1
@@ -422,7 +430,8 @@ def rate(args):
             break
     if len(screen) == 1 and screen[ladder[0]["id"]]["points"] <= 0.5:   # not better than the random mover: no Elo on this ladder
         res = {"protocol": PROTOCOL, "elo": None, "ci95": None, "below_ladder": True,
-               "note": f"scored {screen[ladder[0]['id']]['points']}/{screen[ladder[0]['id']]['games']} against {ladder[0]['id']}, the lowest anchor",
+               "note": (f"scored {screen[ladder[0]['id']]['points']}/{screen[ladder[0]['id']]['games']} against {ladder[0]['id']}, the lowest anchor"
+                        if screen[ladder[0]['id']]['games'] else "the engine never started a game (no answer to uci: see rating/screen-*/fastchess.log); counted as below the ladder"),
                "screening": screen, "machine": json.loads((ROOT / "machine.json").read_text()), "date": datetime.date.today().isoformat()}
         (run / "rating.json").write_text(json.dumps(res, indent=1) + "\n")
         print(json.dumps({"elo": None, "below_ladder": True}))

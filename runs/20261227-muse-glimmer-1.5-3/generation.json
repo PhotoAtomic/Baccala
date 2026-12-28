@@ -1,0 +1,37 @@
+{
+ "protocol": "0.1",
+ "model": "muse-glimmer-1.5",
+ "endpoint": "http://127.0.0.1:8090",
+ "prompt_sha256": "03191cf9968cdbaea0967654e758ce05b2059908d7ec16ef6c8ecf29a3679200",
+ "budget": {
+  "completion_tokens": 200000,
+  "minutes": 240,
+  "tests": 6,
+  "turns": 400
+ },
+ "started": "2026-12-27T21:45:11",
+ "machine": {
+  "nps_runs": [
+   1942389,
+   1911180,
+   1918519
+  ],
+  "nps": 1918519,
+  "ref_nps": 2000000,
+  "factor": 1.042,
+  "date": "2026-12-24",
+  "cpu": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S"
+ },
+ "summary": "Wrote a complete single-file Python UCI chess engine (`engine.py`) from scratch:\n\n- **Move generation**: pseudo-legal generation with full legality filtering (castling through check, en passant pins, king safety), validated against all standard perft test positions (startpos, Kiwipete, and four edge cases).\n- **Search**: alpha-beta with PVS, transposition table, null-move pruning, late-move reductions, killer/history ordering, quiescence search with delta pruning, futility pruning, and root aspiration windows. Abort-safe via try/finally so timeouts/stop never corrupt the board.\n- **Evaluation**: tapered piece-square tables, pawn structure (doubled/isolated/passed), bishop pair, phase-based king tables.\n- **Play**: small opening book, clock management for wtime/btime/winc/binc, movetime, depth, and infinite+stop.\n- Found and fixed two real bugs during testing: a swapped pawn-attacker table causing crashes, and unsafe state on search abort.\n\nTest results: 4/4 vs random, 4/4 vs weak, and 4/4 vs Stockfish 1320 in two separate matches, with no illegal moves, crashes, or timeouts.",
+ "stopped_by": "finished",
+ "used": {
+  "completion_tokens": 71243,
+  "prompt_tokens": 58275,
+  "turns": 52,
+  "tests": 6,
+  "tool_calls": 52
+ },
+ "minutes": 54.4,
+ "engine_sha256": "0695647369c77fd23bf2abfd25daeb6db1f227e6f834007e744b751af3d99228",
+ "engine_lines": 1399
+}

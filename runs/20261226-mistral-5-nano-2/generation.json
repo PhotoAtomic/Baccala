@@ -1,0 +1,37 @@
+{
+ "protocol": "0.1",
+ "model": "mistral-5-nano",
+ "endpoint": "http://127.0.0.1:8090",
+ "prompt_sha256": "03191cf9968cdbaea0967654e758ce05b2059908d7ec16ef6c8ecf29a3679200",
+ "budget": {
+  "completion_tokens": 200000,
+  "minutes": 240,
+  "tests": 6,
+  "turns": 400
+ },
+ "started": "2026-12-27T08:46:58",
+ "machine": {
+  "nps_runs": [
+   1942389,
+   1911180,
+   1918519
+  ],
+  "nps": 1918519,
+  "ref_nps": 2000000,
+  "factor": 1.042,
+  "date": "2026-12-24",
+  "cpu": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S"
+ },
+ "summary": "Completed a self-contained Python 3 UCI chess engine in engine.py. It includes legal move generation for castling, en passant, promotions, check/checkmate/stalemate, repetition and fifty-move handling; incremental Zobrist keys; iterative-deepening alpha-beta/negamax search with quiescence, transposition table, move ordering, and clock management; and non-buffered UCI input supporting go infinite/stop. Standard perft suites passed, UCI protocol and timeout tests passed, and the final two reference matches ended 2\u20130 with no illegal moves, crashes, or timeouts.",
+ "stopped_by": "finished",
+ "used": {
+  "completion_tokens": 164337,
+  "prompt_tokens": 207454,
+  "turns": 223,
+  "tests": 6,
+  "tool_calls": 223
+ },
+ "minutes": 70.9,
+ "engine_sha256": "763e820276da69fcbb087906dbbc2a13539f7a79357c2d94e9970523e1f213b8",
+ "engine_lines": 1087
+}
