@@ -1,0 +1,8 @@
+# Qwen Code (the official Qwen coding agent) in a box with no network: it reaches the model and the test matches
+# only through a unix socket served by gateway.py on the host.
+# Build: podman build -t localhost/baccala-qwencode:0.33.1 experiments/qwen-code
+FROM registry.fedoraproject.org/fedora-minimal:44
+RUN microdnf -y install nodejs npm python3 procps-ng findutils diffutils which && microdnf clean all
+RUN npm install -g @qwen-code/qwen-code@0.33.1 && npm cache clean --force
+COPY bridge.py test_match /usr/local/bin/
+RUN chmod 755 /usr/local/bin/bridge.py /usr/local/bin/test_match

@@ -69,7 +69,31 @@ Losses by illegal move, crash or time are normal losses and are listed in the re
 A model does not write the same engine twice. A Baccalà score is the **median of 3 runs** (3 independent generations,
 each rated), reported with the 3 values. A single run is shown as provisional.
 
-## 6. Open points for 0.2
+## 6. Two tracks: strict and max
+
+**Baccalà strict** is everything above: same harness (`baccala.py generate`), same budget, same per-answer limit and
+same history handling for every model (the harness sends back content and tool calls, not the reasoning). It compares
+models under identical conditions. The scores of 2026-12-26/28 are strict scores.
+
+**Baccalà max** measures the best a model can do. A model trained to work in certain conditions is not denied them.
+
+- Same for every model: the mandate (the task, the engine rules, 6 test matches against the same opponents), no network
+  for the agent and the engine, the rating (section 4) and the median of 3 runs (section 5).
+- Chosen per model, written in `profiles/<model>.md` with the source of every choice (model card, maker's guide, or a
+  measurement here), and published with the score:
+  - the agent, chosen by this rule: (1) the agent its makers ship for it (Qwen Code for Qwen 4, Mistral Vibe for
+    Mistral 5 Nano); otherwise (2) the agent its makers used in their own demos or evaluations (Pi for Muse Glimmer 1.5,
+    used by Meta to present it); otherwise (3) a well-known agent, OpenCode by default. The Baccalà harness is not used
+    in max: it has no partial-edit tool and no context compaction. The agent runs in a box with no network whose only
+    way out is a gateway like `experiments/qwen-code/gateway.py` (model requests, test matches, limits, log);
+  - the serving engine and speculative decoding; a drafter that changes the output is not allowed (checked by a run
+    without it);
+  - sampling, reasoning effort, chat template, whether earlier reasoning is sent back;
+  - the token budget per answer and per run as recommended by the makers. Where they give no per-run figure, safety
+    stops only (1,000,000 generated tokens, 4 hours), recorded if hit.
+- The prompt is the strict prompt with only the tool section adapted to the agent's tools; its sha256 is stored.
+
+## 7. Open points for 0.2
 
 - Calibrate the official-TC pairs (`mm2`/`mm3` vs `sf1320`) and check the ladder is monotone.
 - Decide whether to allow a compiled language (C) as a second track: Python measures the algorithm more than speed.
