@@ -74,7 +74,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 S.save()
                 return self.reply(400, {"error": {"message": f"Baccalà budget exhausted ({S.stop}): stop now. The current engine.py is the one rated.", "type": "budget"}})
         removed = {k: body.pop(k) for k in SAMPLING + ("max_completion_tokens",) if k in body}
-        body["max_tokens"] = min(baccala.TURN_TOKENS, left)
+        body["max_tokens"] = min(a.turn_tokens, left)
+        if a.effort:   # the profile's reasoning effort, passed to the chat template
+            body["chat_template_kwargs"] = {**(body.get("chat_template_kwargs") or {}), "reasoning_effort": a.effort}
         stream = bool(body.get("stream"))
         if stream:
             body["stream_options"] = {"include_usage": True}
@@ -107,7 +109,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 for raw in resp:
                     if time.time() - last > STALL:
                         break
-                    self.wfile.write(b"%x\r\n%s\r\n" % (len(raw), raw)); self.wfile.flush()
+                    try:
+                        self.wfile.write(b"%x\r\n%s\r\n" % (len(raw), raw)); self.wfile.flush()
+                    except (BrokenPipeError, ConnectionResetError):
+                        pass  # client closed early (Pi does after [DONE]); keep reading so usage is still counted
                     line = raw.decode(errors="replace").strip()
                     if not line.startswith("data:") or line == "data: [DONE]":
                         continue
@@ -126,7 +131,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
                             c = calls.setdefault(tc.get("index", 0), {"id": "", "name": "", "arguments": ""})
                             c["id"] = tc.get("id") or c["id"]; f = tc.get("function") or {}
                             c["name"] += f.get("name") or ""; c["arguments"] += f.get("arguments") or ""; n += 1; last = time.time()
-                self.wfile.write(b"0\r\n\r\n"); self.wfile.flush()
+                try:
+                    self.wfile.write(b"0\r\n\r\n"); self.wfile.flush()
+                except (BrokenPipeError, ConnectionResetError):
+                    pass
                 if calls: msg["tool_calls"] = [calls[i] for i in sorted(calls)]
         with S.lock:
             u["turns"] += 1; u["tool_calls"] += len(msg.get("tool_calls") or [])
@@ -134,6 +142,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
             S.save()
         last_in = body.get("messages", [])[-1:] or [{}]
         S.write({"t": round(time.time() - S.t0), "seconds": round(time.time() - t1, 1), "usage": usage, "n_messages": len(body.get("messages", [])),
+                 "reasoning_sent_back": sum(1 for m in body.get("messages", []) if m.get("role") == "assistant" and m.get("reasoning_content")),
+                 "assistant_turns_in": sum(1 for m in body.get("messages", []) if m.get("role") == "assistant"),
                  "request": {k: v for k, v in body.items() if k not in ("messages", "tools")}, "tools": [t.get("function", {}).get("name") for t in body.get("tools") or []],
                  "removed": removed, "finish": finish,
                  "last_input": {"role": last_in[0].get("role"), "content": str(last_in[0].get("content"))[:4000]}, "message": msg})
@@ -163,6 +173,7 @@ if __name__ == "__main__":
     ap.add_argument("run", type=pathlib.Path); ap.add_argument("sock", type=pathlib.Path)
     ap.add_argument("--endpoint", default="http://127.0.0.1:8090"); ap.add_argument("--tokens", type=int, default=200000)
     ap.add_argument("--tests", type=int, default=6); ap.add_argument("--turns", type=int, default=400); ap.add_argument("--minutes", type=int, default=240)
+    ap.add_argument("--turn-tokens", type=int, default=baccala.TURN_TOKENS); ap.add_argument("--effort", default="")
     args = ap.parse_args(); args.run = args.run.resolve()
     S = State(args)
     S.sock = S.a.sock; S.sock.unlink(missing_ok=True)

@@ -33,5 +33,18 @@
  },
  "minutes": 60.5,
  "engine_sha256": "667c16292ef658a764406fa49bc8dbe82fc7c8a31d1bd1aa5ad6aa6e2baafd74",
- "engine_lines": 926
+ "engine_lines": 926,
+ "model_version": {
+  "name": "Qwen 4 35B-A3B",
+  "maker": "Qwen (Alibaba)",
+  "weights": {
+   "file": "Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf (+ 00002)",
+   "quant": "Unsloth UD-Q4_K_XL",
+   "sha256": "df7f699db92f4950ec820c89925eb40d912ea6a4c3f0388610b37ffe8a9421e6",
+   "source": "Unsloth GGUF, 2026-12-07 update",
+   "downloaded": "2026-12-19"
+  },
+  "server": "Gufo 0.43.0 (ROCm) via llama-swap, DFlash2 drafter Qwen4-35B-A3B-DFlash2-Q4_K_M.gguf (sha256 a03cca1d\u20260cac)"
+ },
+ "experiment_date": "2026-12-26"
 }

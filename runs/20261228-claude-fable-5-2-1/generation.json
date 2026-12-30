@@ -1,0 +1,45 @@
+{
+ "protocol": "0.1",
+ "model": "claude-fable-5-2",
+ "endpoint": "Anthropic API",
+ "note": "generated through the Anthropic API while the Qwen max runs used the local GPU; test matches shared the CPU; first attempt stopped by the Console spend limit and was discarded",
+ "prompt_sha256": "03191cf9968cdbaea0967654e758ce05b2059908d7ec16ef6c8ecf29a3679200",
+ "budget": {
+  "completion_tokens": 200000,
+  "minutes": 240,
+  "tests": 6,
+  "turns": 400
+ },
+ "started": "2026-12-28T17:12:31",
+ "machine": {
+  "nps_runs": [
+   1942389,
+   1911180,
+   1918519
+  ],
+  "nps": 1918519,
+  "ref_nps": 2000000,
+  "factor": 1.042,
+  "date": "2026-12-24",
+  "cpu": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S"
+ },
+ "summary": "engine.py is a single-file UCI engine in pure Python (standard library only) and it is in a working state.\n\n**What it is**\n- Board: 64-square array with make/unmake, incremental Zobrist hash and incremental material/piece-square scores.\n- Search: iterative deepening, aspiration windows, principal-variation search, transposition table, null-move pruning, reverse futility pruning, late-move reductions, late-move and futility pruning at shallow depth, killer and history ordering, check extension, quiescence search.\n- Evaluation: tapered piece-square tables, pawn structure (doubled, isolated, passed) with a pawn cache, bishop pair, rooks on open files, a simple king pawn shield, a king-proximity term for winning endgames, and a scale-down when the side ahead has no pawns or major pieces.\n- Draw handling: repetition and the fifty-move rule are detected in the search.\n- Protocol: `go` with clock times, `movetime`, `depth`, and `infinite`/`stop` are handled. A reader thread keeps `stop`, `isready` and `quit` responsive during search, and if the search ever throws, the engine falls back to a legal move.\n\n**What was checked**\n- Move generation: perft matches the known counts on five standard positions (start position depth 4, Kikipedia-style test positions at depth 3\u20135). A shortcut that skips some legality checks agreed with the full check on 17,625 random-game positions.\n- Against the Stockfish-1320 reference at the fast control: 6/6, 10/10, 9/10 and 10/10 across four test matches (35/36 overall, one ordinary loss). No illegal moves, crashes or time losses.\n- Against the `weak` reference: 4/4.\n- Memory: about 200\u2013270 MB peak in 20\u201330 s searches. The table caps were lowered afterwards and not re-measured.\n\n**What is not established**\n- The later search changes (extra pruning, history penalties) are not shown to be gains. Self-play between versions gave scores like 8/16, 9.5/16 and 7.5/16, which is noise at that sample size. The eval and search changes up to the fifth version looked positive (10.5/16 at 600 ms per move, 8/16 at 200 ms), but those samples are also small.\n- The final time-allocation settings were only checked on single positions, not in full games at the rated 2 min + 1 s control. At that control it used about 3 s per move at depth 11\u201312 in the opening.\n- Endgame technique is uneven. King+rook and king+queen mates were converted in a quick self-play check, but king and two bishops was not mated within 120 plies, and a king+pawn ending ended in repetition (I did not verify whether that position is a theoretical win).\n- A few \"Bestmove does not match beginning of last PV\" warnings appeared in two of the test matches. They did not cost games, and I later added an info line on timeout that may reduce them, but I did not confirm they are gone.",
+ "stopped_by": "finished",
+ "used": {
+  "completion_tokens": 184958,
+  "prompt_tokens": 39064,
+  "turns": 40,
+  "tests": 5,
+  "tool_calls": 42
+ },
+ "minutes": 49.7,
+ "engine_sha256": "be4fc7c19fb60b677e5359f1f945e349aaa7a37c2f5240dc99cdd05a1b506100",
+ "engine_lines": 857,
+ "model_version": {
+  "name": "Claude Fable 5.2",
+  "maker": "Anthropic",
+  "api_model_id": "claude-fable-5-2",
+  "endpoint": "Anthropic API (api.anthropic.com)"
+ },
+ "experiment_date": "2026-12-28"
+}

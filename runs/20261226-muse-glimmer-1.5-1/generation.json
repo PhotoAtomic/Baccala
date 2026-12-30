@@ -33,5 +33,18 @@
  },
  "minutes": 41.6,
  "engine_sha256": "765265661c03693c916516b82fdb7879d5f6f1cb3dac65794871605e688f39e2",
- "engine_lines": 1106
+ "engine_lines": 1106,
+ "model_version": {
+  "name": "Muse Glimmer 1.5 30B",
+  "maker": "Meta",
+  "weights": {
+   "file": "Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf",
+   "quant": "Meta INT4 QAD GGUF",
+   "sha256": "ded20b3bb3e98b9872a53e6e4c59b4b2e4c77d793c9559ac5c534d415addeb91",
+   "source": "Meta release",
+   "downloaded": "2026-12-19"
+  },
+  "server": "llama.cpp 18e1bd7e (Vulkan, image localhost/llama-vulkan:master-20261220) via llama-swap, DFlash drafter depth 7"
+ },
+ "experiment_date": "2026-12-26"
 }

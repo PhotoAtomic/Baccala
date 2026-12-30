@@ -33,5 +33,18 @@
  },
  "minutes": 70.9,
  "engine_sha256": "763e820276da69fcbb087906dbbc2a13539f7a79357c2d94e9970523e1f213b8",
- "engine_lines": 1087
+ "engine_lines": 1087,
+ "model_version": {
+  "name": "Mistral 5 Nano 95B-A7B (Preview)",
+  "maker": "Mistral AI",
+  "weights": {
+   "file": "NemoChonk-Nano-95B-A7B-Preview-UD-Q4_K_XL-00001-of-00002.gguf (+ 00002)",
+   "quant": "Unsloth UD-Q4_K_XL",
+   "sha256": "acaa1922b5c5ec587179a7781ae1d144a985b7929406e9a21c4d59dc0a594c8d",
+   "source": "Unsloth, revision 25d0e957 (pinned by Gufo 0.44.0)",
+   "downloaded": "2026-12-23"
+  },
+  "server": "Gufo 0.44.0 (ROCm) via llama-swap, MTP sidecar mtp-NemoChonk-Nano-95B-A7B-Preview-Q8_0.gguf"
+ },
+ "experiment_date": "2026-12-27"
 }

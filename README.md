@@ -10,7 +10,7 @@ games, on its own, against reference engines of known strength, and its Elo is t
 The score measures how well a model designs, writes and debugs a non-trivial program under a budget. It does not
 measure how well the model plays chess: the model is not involved in the rated games.
 
-Results of local models: [worksonmy.com/benchmark](https://worksonmy.com/benchmark/#baccala).
+Results: [worksonmy.com/benchmark](https://worksonmy.com/benchmark/#baccala).
 The rules are in [PROTOCOL.md](PROTOCOL.md); this file explains how to run the benchmark.
 
 ## Requirements
@@ -70,11 +70,77 @@ The rules are in [PROTOCOL.md](PROTOCOL.md); this file explains how to run the b
 
 `pipeline-gen.sh` runs steps 4 and 5 for several models in a row. Edit its model list first.
 
+Every run is stamped with the exact model version (`models.json`: weights file and sha256, or the API model id and the
+ids the API actually served) and the date of the experiment, by `tools/stamp_model.py`, which `generate` and the
+`run.sh` scripts call at the end. Add your model to `models.json` before the first run.
+
+### Remote models (Claude) on the strict track
+
+`baccala.py generate` talks to the Anthropic API directly when the model name starts with `claude-`. It needs the
+`anthropic` Python package (2.25.0 here, for example in a virtual environment) and the API key in
+`~/.config/baccala/anthropic.key` (mode 600; it is never written to the run folder). Example:
+```
+.venv-claude/bin/python baccala.py generate --model claude-opus-5-6 --run <date>-claude-opus-5-6-1
+```
+Rate as in step 5. `python3 tools/api_ledger.py` writes `runs/api-ledger.md`: money, requests, tokens and time of every
+API run, discarded ones included. Set a spend limit in the Console: a run stopped by it is a harness failure.
+
+## The max track
+
+The max track (PROTOCOL.md, section 6) lets each model work with its own agent and its makers' recommended settings.
+Each agent runs in a box with no network, built from `experiments/<agent>/Containerfile`. Its only way out is a gateway
+on the host that forwards model requests, serves the test matches, enforces the limits and logs everything in
+`transcript.jsonl`. The choices for each model, with their sources, are in `profiles/<model>.md`.
+
+1. **Build the agent boxes** you need:
+   ```
+   podman build -t localhost/baccala-qwencode:0.33.1 experiments/qwen-code        # Qwen Code
+   podman build -t localhost/baccala-vibe:3.2.9 experiments/vibe                  # Mistral Vibe
+   podman build -t localhost/baccala-pi:1.12.0 experiments/pi                     # Pi
+   podman build -t localhost/baccala-claude-agent:0.2.205 experiments/claude-agent # Claude Agent SDK
+   ```
+2. **Serve the model** as its profile says (server, speculative decoding, sampling, context), then **generate**. The
+   commands used for the published runs, one per model (`N` is the run name, e.g. `20261229-mistral-5-nano-max-1`):
+   ```
+   # Qwen 4 35B-A3B: Gufo 0.43.0 on port 5899 without speculative decoding (see the profile)
+   ENDPOINT=http://127.0.0.1:5899 MODEL=qwen4-35b-a3b TRACK=max PROFILE=profiles/qwen4-35b-a3b.md EFFORT=xhigh \
+     TOKENS=1000000 TURNS=1000 MINUTES=240 TURN_TOKENS=393216 experiments/qwen-code/run.sh $N
+   # Mistral 5 Nano: Gufo 0.44.0 with MTP, through llama-swap on port 8090
+   MODEL=mistral-5-nano TRACK=max PROFILE=profiles/mistral-5-nano.md THINKING=high EFFORT=high \
+     TOKENS=1000000 TURNS=1000 MINUTES=240 TURN_TOKENS=131072 experiments/vibe/run.sh $N
+   # Muse Glimmer 1.5: llama.cpp (Vulkan) with the DFlash drafter, depth 7, through llama-swap on port 8090
+   MODEL=muse-glimmer-1.5 TRACK=max PROFILE=profiles/muse-glimmer-1.5.md THINKING=xhigh EFFORT=xhigh \
+     TOKENS=1000000 TURNS=1000 MINUTES=240 TURN_TOKENS=131072 experiments/pi/run.sh $N
+   # Claude (API key as above; USD is a hard spending cap enforced by the gateway)
+   MODEL=claude-opus-5-6 USD=30 EFFORT=xhigh TRACK=max PROFILE=profiles/claude-opus-5-6.md experiments/claude-agent/run.sh $N
+   MODEL=claude-fable-5-2 USD=45 EFFORT=xhigh TRACK=max PROFILE=profiles/claude-fable-5-2.md experiments/claude-agent/run.sh $N
+   ```
+   Each `run.sh` writes the same files as `generate` (`generation.json` also records the track, the agent, the profile
+   and the settings) plus the agent's own log.
+3. **Stop the model server and rate** exactly as in step 5: the rating is the same for both tracks.
+
+`experiments/common/mock_openai.py` is a fake model server for checking a new box end to end without a GPU.
+
+### Ratings above the old ladder
+
+The ladder goes up to Stockfish 3190, then Stockfish at full strength as a ceiling (PROTOCOL.md, section 4). A run
+rated before a ladder extension is rated again: move `rating.json` and `rating/` to `rating-ladder-<old top>.json` and
+`rating-ladder-<old top>/`, then run `rate` again. Only the new rating is published.
+
+### Pausing a long series
+
+`tools/pause_gate.py` runs at the start of every `generate`, `rate` and `run.sh`. If a file named `PAUSE` exists in the
+repository root, it waits there, between two steps, until the file is removed and the machine is idle again. A step
+already running is never interrupted, so its measure stays clean. On pause it unloads the models of a llama-swap on
+port 8090 (`BACCALA_UNLOAD_URL` to change it) and runs `~/.config/baccala/on-pause` if it exists; on resume it runs
+`~/.config/baccala/on-resume`. Put there what your machine needs, such as starting and stopping background services.
+
 ## Do not change
 
 To keep results comparable, leave these exactly as they are:
 - `anchors.json`: the anchors and their Elo, calibrated once for each protocol version;
-- `prompts/v0.1.md`, the budget and the time controls.
+- `prompts/v0.1.md`, the budget and the time controls;
+- on the max track, the profiles of published runs (a different choice is a different profile, with its own source).
 
 Report any change to them as a different protocol version. `calibrate` exists to build a new protocol version, not for a
 normal run.
@@ -83,7 +149,7 @@ normal run.
 
 The site [worksonmy.com/benchmark](https://worksonmy.com/benchmark/) explains which data to send and how; see
 [METHOD.md](https://worksonmy.com/benchmark/METHOD.md). In short, open a pull request with these items:
-- each run's `generation.json` and `rating.json`;
+- each run's `generation.json` and `rating.json`, with the track and, on the max track, the profile;
 - the engine;
 - the transcript;
 - a description of the model, its quantization, the server and the exact command line.

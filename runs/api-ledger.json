@@ -1,0 +1,106 @@
+[
+ {
+  "run": "20261228-claude-fable-5-2-1",
+  "model": "claude-fable-5-2",
+  "date": "2026-12-28",
+  "served_model_ids": [],
+  "track": "strict",
+  "discarded": false,
+  "stopped_by": "finished",
+  "requests": 40,
+  "output_tokens": 184958,
+  "usd": 8.02,
+  "usd_by_model": {
+   "claude-fable-5-2": 8.024
+  },
+  "wall_minutes": 49.7,
+  "api_minutes": 31.5,
+  "tool_minutes": 18.2,
+  "tests": 5,
+  "engine_lines": 857
+ },
+ {
+  "run": "20261228-claude-opus-5-6-1",
+  "model": "claude-opus-5-6",
+  "date": "2026-12-28",
+  "served_model_ids": [],
+  "track": "strict",
+  "discarded": false,
+  "stopped_by": "finished",
+  "requests": 27,
+  "output_tokens": 99439,
+  "usd": 6.91,
+  "usd_by_model": {
+   "claude-opus-5-6": 6.9136
+  },
+  "wall_minutes": 219.1,
+  "api_minutes": 13.7,
+  "tool_minutes": 205.4,
+  "tests": 5,
+  "engine_lines": 1398
+ },
+ {
+  "run": "20261229-claude-fable-5-2-max-1",
+  "model": "claude-fable-5-2",
+  "date": "2026-12-29",
+  "served_model_ids": [
+   "claude-fable-5-2"
+  ],
+  "track": "max",
+  "discarded": false,
+  "stopped_by": "time budget",
+  "requests": 59,
+  "output_tokens": 246080,
+  "usd": 16.68,
+  "usd_by_model": {
+   "claude-fable-5-2": 16.6784
+  },
+  "wall_minutes": 247.6,
+  "api_minutes": 42.4,
+  "tool_minutes": 205.2,
+  "tests": 3,
+  "engine_lines": 1718
+ },
+ {
+  "run": "20261229-claude-opus-5-6-max-1",
+  "model": "claude-opus-5-6",
+  "date": "2026-12-29",
+  "served_model_ids": [
+   "claude-opus-5-6"
+  ],
+  "track": "max",
+  "discarded": false,
+  "stopped_by": "agent exit 124",
+  "requests": 158,
+  "output_tokens": 338724,
+  "usd": 16.99,
+  "usd_by_model": {
+   "claude-opus-5-6": 16.9919
+  },
+  "wall_minutes": 255.0,
+  "api_minutes": 47.1,
+  "tool_minutes": 207.9,
+  "tests": 1,
+  "engine_lines": 2245
+ },
+ {
+  "run": "20261228-claude-fable-5-2-1-usage-limit",
+  "model": "claude-fable-5-2",
+  "date": "2026-12-28",
+  "served_model_ids": [],
+  "track": "strict",
+  "discarded": true,
+  "stopped_by": "server error (ConnectionError: BadRequestError: 400 You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC. (request_id: req_011CiUQ415c8ktbMU4LD4Lmq, path: /v1/messages, type: invalid_request_error))",
+  "requests": 5,
+  "output_tokens": 92689,
+  "usd": 3.88,
+  "usd_by_model": {
+   "claude-fable-5-2": 3.8766
+  },
+  "wall_minutes": 16.8,
+  "api_minutes": 14.8,
+  "tool_minutes": 2.0,
+  "tests": 1,
+  "engine_lines": 744
+ }
+]

@@ -1,0 +1,126 @@
+{
+ "protocol": "0.1",
+ "elo": 1597,
+ "ci95": 75,
+ "tc": "official",
+ "tc_string": "125.04+1.042",
+ "screening_estimate": 1590,
+ "anchors": {
+  "sf1320": {
+   "points": 34.0,
+   "games": 40,
+   "wins": 33,
+   "draws": 2,
+   "losses": 5,
+   "anchor_elo": 1320
+  },
+  "sf1600": {
+   "points": 15.5,
+   "games": 40,
+   "wins": 15,
+   "draws": 1,
+   "losses": 24,
+   "anchor_elo": 1600
+  },
+  "sf1900": {
+   "points": 9.5,
+   "games": 40,
+   "wins": 7,
+   "draws": 5,
+   "losses": 28,
+   "anchor_elo": 1900
+  }
+ },
+ "screening": {
+  "random": {
+   "points": 10.0,
+   "games": 10,
+   "wins": 10,
+   "draws": 0,
+   "losses": 0
+  },
+  "mm1-r50": {
+   "points": 10.0,
+   "games": 10,
+   "wins": 10,
+   "draws": 0,
+   "losses": 0
+  },
+  "mm1-r25": {
+   "points": 9.5,
+   "games": 10,
+   "wins": 9,
+   "draws": 1,
+   "losses": 0
+  },
+  "mm1": {
+   "points": 10.0,
+   "games": 10,
+   "wins": 10,
+   "draws": 0,
+   "losses": 0
+  },
+  "mm2-r25": {
+   "points": 10.0,
+   "games": 10,
+   "wins": 10,
+   "draws": 0,
+   "losses": 0
+  },
+  "mm2-r10": {
+   "points": 10.0,
+   "games": 10,
+   "wins": 10,
+   "draws": 0,
+   "losses": 0
+  },
+  "mm2": {
+   "points": 10.0,
+   "games": 10,
+   "wins": 10,
+   "draws": 0,
+   "losses": 0
+  },
+  "mm3": {
+   "points": 10.0,
+   "games": 10,
+   "wins": 10,
+   "draws": 0,
+   "losses": 0
+  },
+  "sf1320": {
+   "points": 7.5,
+   "games": 10,
+   "wins": 7,
+   "draws": 1,
+   "losses": 2
+  },
+  "sf1600": {
+   "points": 7.0,
+   "games": 10,
+   "wins": 7,
+   "draws": 0,
+   "losses": 3
+  },
+  "sf1900": {
+   "points": 0.0,
+   "games": 10,
+   "wins": 0,
+   "draws": 0,
+   "losses": 10
+  }
+ },
+ "machine": {
+  "nps_runs": [
+   1942389,
+   1911180,
+   1918519
+  ],
+  "nps": 1918519,
+  "ref_nps": 2000000,
+  "factor": 1.042,
+  "date": "2026-12-24",
+  "cpu": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S"
+ },
+ "date": "2026-12-28"
+}

@@ -1,0 +1,65 @@
+{
+ "protocol": "0.1",
+ "track": "max",
+ "agent": "Claude Agent SDK 0.2.205 (bundled Claude Code), claude_code presets",
+ "profile": "profiles/claude-opus-5-6.md",
+ "model": "claude-opus-5-6",
+ "endpoint": "Anthropic API via the Baccal\u00e0 gateway",
+ "settings": {
+  "effort": "xhigh",
+  "max_output_tokens": 128000,
+  "prompt_cache_ttl": "1h"
+ },
+ "prompt_sha256": "d6ce3bbfae80e871a7f6c400020330e968698c7b9a9d7375f00865d6011bbb9e",
+ "budget": {
+  "completion_tokens": 1000000,
+  "minutes": 240,
+  "tests": 6,
+  "turns": 1000,
+  "usd": 30.0
+ },
+ "started": "2026-12-29T00:05:30+01:00",
+ "machine": {
+  "nps_runs": [
+   1942389,
+   1911180,
+   1918519
+  ],
+  "nps": 1918519,
+  "ref_nps": 2000000,
+  "factor": 1.042,
+  "date": "2026-12-24",
+  "cpu": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S"
+ },
+ "stopped_by": "agent exit 124",
+ "used": {
+  "completion_tokens": 338724,
+  "turns": 158,
+  "requests": 158,
+  "tests": 1,
+  "tool_calls": 176,
+  "usd": 16.9925,
+  "api_seconds": 2827,
+  "test_seconds": 34,
+  "by_model": {
+   "claude-opus-5-6": {
+    "requests": 158,
+    "output_tokens": 338724,
+    "usd": 16.9919
+   }
+  }
+ },
+ "minutes": 255.0,
+ "engine_sha256": "5e81159790e2ab8ecb4cb22697cfbdd99323a3f2b3b72883d148499c8182e192",
+ "engine_lines": 2245,
+ "model_version": {
+  "name": "Claude Opus 5.6",
+  "maker": "Anthropic",
+  "api_model_id": "claude-opus-5-6",
+  "endpoint": "Anthropic API (api.anthropic.com)",
+  "served_model_ids": [
+   "claude-opus-5-6"
+  ]
+ },
+ "experiment_date": "2026-12-29"
+}

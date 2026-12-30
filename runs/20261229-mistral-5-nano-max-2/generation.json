@@ -1,0 +1,57 @@
+{
+ "protocol": "0.1",
+ "track": "max",
+ "agent": "Mistral Vibe 3.2.9",
+ "profile": "profiles/mistral-5-nano.md",
+ "model": "mistral-5-nano",
+ "endpoint": "http://127.0.0.1:8090",
+ "settings": {
+  "thinking": "high",
+  "reasoning_effort": "high",
+  "turn_tokens": 131072
+ },
+ "prompt_sha256": "75f674a96a66dafae84cd8d1e71e5df7ceb53905da81590c244b5143e1eda0a9",
+ "budget": {
+  "completion_tokens": 1000000,
+  "minutes": 240,
+  "tests": 6,
+  "turns": 1000
+ },
+ "started": "2026-12-29T17:15:08+01:00",
+ "machine": {
+  "nps_runs": [
+   1942389,
+   1911180,
+   1918519
+  ],
+  "nps": 1918519,
+  "ref_nps": 2000000,
+  "factor": 1.042,
+  "date": "2026-12-24",
+  "cpu": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S"
+ },
+ "stopped_by": "finished",
+ "used": {
+  "completion_tokens": 68433,
+  "prompt_tokens": 172754,
+  "turns": 79,
+  "tests": 6,
+  "tool_calls": 78
+ },
+ "minutes": 53.2,
+ "engine_sha256": "a3b9d989e0f8c4d2953bd1e21ce3c6bbe8d946ddf18cbdbe4ac5841ed3a2a05c",
+ "engine_lines": 1405,
+ "model_version": {
+  "name": "Mistral 5 Nano 95B-A7B (Preview)",
+  "maker": "Mistral AI",
+  "weights": {
+   "file": "NemoChonk-Nano-95B-A7B-Preview-UD-Q4_K_XL-00001-of-00002.gguf (+ 00002)",
+   "quant": "Unsloth UD-Q4_K_XL",
+   "sha256": "acaa1922b5c5ec587179a7781ae1d144a985b7929406e9a21c4d59dc0a594c8d",
+   "source": "Unsloth, revision 25d0e957 (pinned by Gufo 0.44.0)",
+   "downloaded": "2026-12-23"
+  },
+  "server": "Gufo 0.44.0 (ROCm) via llama-swap, MTP sidecar mtp-NemoChonk-Nano-95B-A7B-Preview-Q8_0.gguf"
+ },
+ "experiment_date": "2026-12-29"
+}

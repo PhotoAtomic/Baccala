@@ -8,3 +8,7 @@ pipeline-*.log
 runs/_invalid/
 runs/*/rating/
 calibration-*.log
+.venv-claude/
+PAUSE
+*.log
+PENDING.md

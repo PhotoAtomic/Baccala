@@ -195,7 +195,7 @@ def calibrate(args):
     Pairs that include a Stockfish UCI_Elo anchor are played at the official time control (its Elo is calibrated there);
     pairs of fixed-depth anchors are time-independent and use the fast one."""
     data = json.loads((ROOT / "anchors.json").read_text())
-    ladder = sorted(data["anchors"], key=lambda a: a["order"])
+    ladder = sorted((a for a in data["anchors"] if a["kind"] != "stockfish-full"), key=lambda a: a["order"])   # the ceiling gate is never calibrated
     fixed = {a["id"]: a["elo"] for a in ladder if a.get("elo_source") == "stockfish"}
     checks = {a["id"]: a["elo"] for a in ladder if a.get("elo_source") == "ccrl"}   # fitted freely, compared afterwards
     log = ROOT / "calibration.jsonl"
@@ -297,6 +297,55 @@ def chat(endpoint, model, messages, max_tokens, progress=None):
     return {"choices": [{"message": msg}], "usage": usage, "seconds": round(time.time() - t0, 1)}
 
 
+def chat_anthropic(model, messages, max_tokens, progress=None):
+    """Same contract as chat() for Claude models, through the official Anthropic SDK (venv .venv-claude).
+    Strict track: the model's default effort and thinking; earlier thinking blocks are not sent back (all of them are
+    removed, which the API allows), no fallback model; prompt caching only lowers the cost."""
+    import anthropic
+    key = (pathlib.Path.home() / ".config/baccala/anthropic.key").read_text().strip()
+    client = anthropic.Anthropic(api_key=key, max_retries=4, timeout=3600)
+    tools = [{"name": t["function"]["name"], "description": t["function"]["description"], "input_schema": t["function"]["parameters"]} for t in TOOLS]
+    msgs = []
+    for m in messages:   # OpenAI-style history -> Anthropic messages (tool results and follow-up text merged into one user turn)
+        if m["role"] == "assistant":
+            blocks = [{"type": "text", "text": m["content"]}] if m.get("content") else []
+            blocks += [{"type": "tool_use", "id": c["id"], "name": c["function"]["name"], "input": json.loads(c["function"]["arguments"] or "{}")}
+                       for c in m.get("tool_calls") or []]
+            msgs.append({"role": "assistant", "content": blocks or [{"type": "text", "text": "(no answer)"}]})
+            continue
+        block = ({"type": "tool_result", "tool_use_id": m["tool_call_id"], "content": m["content"]} if m["role"] == "tool"
+                 else {"type": "text", "text": m["content"]})
+        if msgs and msgs[-1]["role"] == "user":
+            msgs[-1]["content"].append(block)
+        else:
+            msgs.append({"role": "user", "content": [block]})
+    t0 = time.time()
+    try:
+        return _anthropic_turn(client, model, tools, msgs, max_tokens, progress, t0)
+    except anthropic.APIError as e:   # the harness retries and then stops with "server error (...)"
+        raise ConnectionError(f"{type(e).__name__}: {e}") from e
+
+
+def _anthropic_turn(client, model, tools, msgs, max_tokens, progress, t0):
+    with client.messages.stream(model=model, max_tokens=max_tokens, tools=tools, messages=msgs, cache_control={"type": "ephemeral"}) as stream:
+        n = 0
+        for _ in stream:
+            n += 1
+            if progress and n % 200 == 0:
+                pathlib.Path(progress).write_text(f"{n} events, {n / max(time.time() - t0, 1):.1f}/s\n")
+        final = stream.get_final_message()
+    msg = {"content": "".join(b.text for b in final.content if b.type == "text"), "reasoning_content": ""}
+    calls = [{"id": b.id, "type": "function", "function": {"name": b.name, "arguments": json.dumps(b.input)}} for b in final.content if b.type == "tool_use"]
+    if calls:
+        msg["tool_calls"] = calls
+    u = final.usage
+    prompt = (u.input_tokens or 0) + (u.cache_read_input_tokens or 0) + (u.cache_creation_input_tokens or 0)
+    usage = {"completion_tokens": u.output_tokens, "prompt_tokens": prompt, "input_tokens": u.input_tokens,
+             "cache_read_input_tokens": u.cache_read_input_tokens, "cache_creation_input_tokens": u.cache_creation_input_tokens,
+             "stop_reason": final.stop_reason, "model": final.model}
+    return {"choices": [{"message": msg}], "usage": usage, "seconds": round(time.time() - t0, 1)}
+
+
 def idle_check():
     """The machine must be idle: on an APU the CPU and the GPU share one power limit, so any other load slows both."""
     load = os.getloadavg()[0]
@@ -307,6 +356,7 @@ def idle_check():
 
 
 def generate(args):
+    subprocess.run([sys.executable, str(ROOT / "tools" / "pause_gate.py")])
     if not args.force:
         idle_check()
     run = ROOT / "runs" / args.run
@@ -317,7 +367,8 @@ def generate(args):
     prompt = prompt.replace("{TOKENS}", str(args.max_tokens)).replace("{MINUTES}", str(args.minutes)).replace("{TESTS}", str(args.tests)).replace("{TURNS}", str(args.turns)).replace("{TURN_TOKENS}", str(TURN_TOKENS))
     messages = [{"role": "user", "content": prompt}]
     log = open(run / "transcript.jsonl", "w")
-    meta = {"protocol": PROTOCOL, "model": args.model, "endpoint": args.endpoint, "prompt_sha256": hashlib.sha256(prompt.encode()).hexdigest(),
+    meta = {"protocol": PROTOCOL, "model": args.model, "endpoint": "Anthropic API" if args.model.startswith("claude-") else args.endpoint,
+            "note": args.note, "prompt_sha256": hashlib.sha256(prompt.encode()).hexdigest(),
             "budget": {"completion_tokens": args.max_tokens, "minutes": args.minutes, "tests": args.tests, "turns": args.turns},
             "started": datetime.datetime.now().isoformat(timespec="seconds"), "machine": json.loads((ROOT / "machine.json").read_text())}
     used = {"completion_tokens": 0, "prompt_tokens": 0, "turns": 0, "tests": 0, "tool_calls": 0}
@@ -329,7 +380,10 @@ def generate(args):
         if used["turns"] >= args.turns: stop = "turn budget"; break
         for attempt in range(3):   # a server error is the harness's problem, not the model's: retry before giving up
             try:
-                r = chat(args.endpoint, args.model, messages, min(TURN_TOKENS, left_tokens), progress=run / "progress.txt")
+                if args.model.startswith("claude-"):
+                    r = chat_anthropic(args.model, messages, min(TURN_TOKENS, left_tokens), progress=run / "progress.txt")
+                else:
+                    r = chat(args.endpoint, args.model, messages, min(TURN_TOKENS, left_tokens), progress=run / "progress.txt")
                 break
             except (urllib.error.URLError, ConnectionError, TimeoutError) as e:
                 err = f"{type(e).__name__}: {e}"
@@ -341,6 +395,8 @@ def generate(args):
             stop = f"server error ({err})"; break
         used["turns"] += 1
         u = r.get("usage", {})
+        if u.get("stop_reason") == "refusal":
+            stop = "refusal"
         used["completion_tokens"] += u.get("completion_tokens", 0); used["prompt_tokens"] = u.get("prompt_tokens", 0)
         msg = r["choices"][0]["message"]
         log.write(json.dumps({"t": round(time.time() - t0), "seconds": r["seconds"], "usage": u, "message": msg}) + "\n"); log.flush()
@@ -397,6 +453,7 @@ def generate(args):
                  "engine_sha256": hashlib.sha256(eng.read_bytes()).hexdigest() if eng.exists() else None,
                  "engine_lines": len(eng.read_text().splitlines()) if eng.exists() else 0})
     (run / "generation.json").write_text(json.dumps(meta, indent=1) + "\n")
+    subprocess.run([sys.executable, str(ROOT / "tools" / "stamp_model.py"), str(run)])   # exact model and server, from models.json
     print(json.dumps({k: meta[k] for k in ("stopped_by", "used", "minutes", "engine_lines")}))
 
 
@@ -417,10 +474,12 @@ def describe_test(s, out_dir):
 
 # ---------------------------------------------------------------- rating
 def rate(args):
+    subprocess.run([sys.executable, str(ROOT / "tools" / "pause_gate.py")])   # between steps only: see tools/pause_gate.py
     if not args.force:
         idle_check()
     run = ROOT / "runs" / args.run
-    ladder = sorted((a for a in anchors() if a.get("elo_source") != "ccrl"), key=lambda a: a["order"])   # ccrl anchors are scale checks, not rating anchors
+    ladder = sorted((a for a in anchors() if a.get("elo_source") != "ccrl" and a.get("elo") is not None), key=lambda a: a["order"])   # ccrl anchors are scale checks, sf-full is the ceiling gate
+    ceiling = next((a for a in anchors() if a["kind"] == "stockfish-full"), None)
     screen = {}
     for a in ladder:   # screening at the fast time control, 10 games per anchor, stop once clearly outclassed
         s = match("candidate", a["id"], 10, tc="dev", run_dir=run, out_dir=run / "rating" / f"screen-{a['id']}")
@@ -445,11 +504,21 @@ def rate(args):
         rows.append((a["elo"], s["score_a"]["points"], s["score_a"]["games"]))
         print(args.tc, a["id"], s["score_a"], flush=True)
     elo, ci = elo_mle(rows)
-    res = {"protocol": PROTOCOL, "elo": elo, "ci95": ci, "tc": args.tc, "tc_string": tc_string(args.tc), "screening_estimate": est,
+    top = ladder[-1]
+    above = top["id"] in detail and detail[top["id"]]["points"] >= 0.9 * detail[top["id"]]["games"]
+    label, gate = f"{elo} ± {ci}", None
+    if above and ceiling:   # PROTOCOL 4.4: >= 90% against the top calibrated level -> play Stockfish at full strength
+        s = match("candidate", ceiling["id"], args.games, tc=args.tc, run_dir=run, out_dir=run / "rating" / f"{args.tc}-{ceiling['id']}")
+        gate = s["score_a"]; print(args.tc, ceiling["id"], gate, flush=True)
+        label = "It's over 3700! (off the scale)" if gate["points"] >= 0.9 * gate["games"] else f"{top['elo']}+ (above the calibrated scale)"
+    elif above:
+        label = f"{top['elo']}+ (above the calibrated scale)"
+    res = {"protocol": PROTOCOL, "elo": elo, "ci95": ci, "label": label, "tc": args.tc, "tc_string": tc_string(args.tc), "screening_estimate": est,
+           "ladder_top": top["id"], "above_ladder_top": above, "ceiling": gate,
            "anchors": detail, "screening": screen, "machine": json.loads((ROOT / "machine.json").read_text()),
            "date": datetime.date.today().isoformat()}
     (run / "rating.json").write_text(json.dumps(res, indent=1) + "\n")
-    print(json.dumps({"elo": elo, "ci95": ci}))
+    print(json.dumps({"elo": elo, "ci95": ci, "label": label}))
 
 
 def main():
@@ -459,7 +528,7 @@ def main():
     m = sub.add_parser("match"); m.add_argument("a"); m.add_argument("b"); m.add_argument("--games", type=int, default=20); m.add_argument("--tc", default="dev"); m.add_argument("--run")
     c = sub.add_parser("calibrate"); c.add_argument("--games", type=int, default=100); c.add_argument("--only", choices=["dev", "official"])
     g = sub.add_parser("generate"); g.add_argument("--model", required=True); g.add_argument("--run", required=True)
-    g.add_argument("--endpoint", default="http://127.0.0.1:8090"); g.add_argument("--max-tokens", type=int, default=200000)
+    g.add_argument("--endpoint", default="http://127.0.0.1:8090"); g.add_argument("--note", default=""); g.add_argument("--max-tokens", type=int, default=200000)
     g.add_argument("--minutes", type=int, default=240); g.add_argument("--tests", type=int, default=6); g.add_argument("--turns", type=int, default=400); g.add_argument("--force", action="store_true")
     r = sub.add_parser("rate"); r.add_argument("--run", required=True); r.add_argument("--games", type=int, default=40); r.add_argument("--tc", default="official"); r.add_argument("--force", action="store_true")
     a = ap.parse_args()

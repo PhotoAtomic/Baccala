@@ -1,0 +1,8 @@
+# The Claude Agent SDK (with its bundled Claude Code CLI) in a box with no network: it reaches the Anthropic API and
+# the test matches only through a unix socket served by gateway.py on the host, which holds the API key.
+# Build: podman build -t localhost/baccala-claude-agent:0.2.205 experiments/claude-agent
+FROM registry.fedoraproject.org/fedora-minimal:44
+RUN microdnf -y install python3 python3-pip procps-ng findutils diffutils which git-core && microdnf clean all
+RUN pip install --no-cache-dir claude-agent-sdk==0.2.205
+COPY bridge.py test_match agent.py /usr/local/bin/
+RUN chmod 755 /usr/local/bin/bridge.py /usr/local/bin/test_match /usr/local/bin/agent.py

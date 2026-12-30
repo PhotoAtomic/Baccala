@@ -1,0 +1,65 @@
+{
+ "protocol": "0.1",
+ "track": "max",
+ "agent": "Claude Agent SDK 0.2.205 (bundled Claude Code), claude_code presets",
+ "profile": "profiles/claude-fable-5-2.md",
+ "model": "claude-fable-5-2",
+ "endpoint": "Anthropic API via the Baccal\u00e0 gateway",
+ "settings": {
+  "effort": "xhigh",
+  "max_output_tokens": 128000,
+  "prompt_cache_ttl": "1h"
+ },
+ "prompt_sha256": "d6ce3bbfae80e871a7f6c400020330e968698c7b9a9d7375f00865d6011bbb9e",
+ "budget": {
+  "completion_tokens": 1000000,
+  "minutes": 240,
+  "tests": 6,
+  "turns": 1000,
+  "usd": 45.0
+ },
+ "started": "2026-12-29T04:20:32+01:00",
+ "machine": {
+  "nps_runs": [
+   1942389,
+   1911180,
+   1918519
+  ],
+  "nps": 1918519,
+  "ref_nps": 2000000,
+  "factor": 1.042,
+  "date": "2026-12-24",
+  "cpu": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S"
+ },
+ "stopped_by": "time budget",
+ "used": {
+  "completion_tokens": 246080,
+  "turns": 59,
+  "requests": 59,
+  "tests": 3,
+  "tool_calls": 60,
+  "usd": 16.6786,
+  "api_seconds": 2545,
+  "test_seconds": 56,
+  "by_model": {
+   "claude-fable-5-2": {
+    "requests": 59,
+    "output_tokens": 246080,
+    "usd": 16.6784
+   }
+  }
+ },
+ "minutes": 247.6,
+ "engine_sha256": "4da1dafa46d7d37d0247dc52cde90f4f8d87c88bdad80ab45f093c36bcb51c11",
+ "engine_lines": 1718,
+ "model_version": {
+  "name": "Claude Fable 5.2",
+  "maker": "Anthropic",
+  "api_model_id": "claude-fable-5-2",
+  "endpoint": "Anthropic API (api.anthropic.com)",
+  "served_model_ids": [
+   "claude-fable-5-2"
+  ]
+ },
+ "experiment_date": "2026-12-29"
+}

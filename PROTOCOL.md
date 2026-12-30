@@ -33,7 +33,11 @@ CCRL 40/4. Engines written by models are often weaker, so the ladder continues b
 | `mm2-r25`, `mm2-r10` | depth-2 material alpha-beta, 25% / 10% random moves | fitted |
 | `mm2`, `mm3` | depth-2 / depth-3 material alpha-beta | fitted |
 | `pasteque` | Pasteque 0.0.0 (GPL-3.0), the weakest open-source engine on CCRL 40/4: 349 Elo. Independent check of the low end, not used to fix the scale | published 349 |
-| `sf1320` ... `sf2200` | Stockfish 19, `UCI_LimitStrength=true`, `UCI_Elo` = the number, 1 thread, 16 MB hash | as calibrated by Stockfish |
+| `sf1320` ... `sf3190` | Stockfish 19, `UCI_LimitStrength=true`, `UCI_Elo` = the number (1320, 1600, 1900, 2200, 2500, 2800, 3100, 3190), 1 thread, 16 MB hash. 3190 is Stockfish's highest calibrated level | as calibrated by Stockfish |
+| `sf-full` | Stockfish 19 at full strength (no limit), 1 thread, 16 MB hash: about 3700 on public lists, not calibrated by us. Ceiling gate only (section 4, step 4), never a rating anchor | none |
+
+The screening climbs the ladder until the engine is clearly outclassed (at most 0.5/10), so the higher anchors are only
+played by engines that reach them.
 
 The `mm` anchors search a fixed depth and ignore the clock, so their strength does not depend on the machine.
 `baccala.py calibrate` plays every anchor against its two next stronger neighbours (100 games each pair) and fits all
@@ -61,6 +65,21 @@ computation as on the reference machine. Games run one per physical core (`BACCA
    screening estimate.
 3. Elo = maximum-likelihood rating against those anchors (draws = half points), with a 95% interval from the Fisher
    information. Reported as e.g. `1180 ± 60`.
+
+4. Ceiling: the steps above 1320 are about 300 Elo apart, up to `sf3190`. If the engine scores 90% or more in the
+   official games against `sf3190`, it plays 40 more official games against `sf-full`. These games are reported but do
+   not enter the maximum-likelihood fit, because `sf-full` has no calibrated rating.
+
+The rating is written as follows:
+
+| Result | Written as |
+|---|---|
+| below 90% against the highest anchor it played | `2895 ± 76` (the fit) |
+| 90% or more against `sf3190`, below 90% against `sf-full` | `3190+`, with the score against `sf-full` (a lower bound) |
+| 90% or more against `sf-full` | **It's over 3700!** (off the scale) |
+
+Only the current rating of each run is published; ratings measured on an older, shorter ladder are kept in the run
+folder (`rating-ladder-*.json`) but not shown.
 
 Losses by illegal move, crash or time are normal losses and are listed in the result.
 
@@ -93,7 +112,30 @@ models under identical conditions. The scores of 2026-12-26/28 are strict scores
     stops only (1,000,000 generated tokens, 4 hours), recorded if hit.
 - The prompt is the strict prompt with only the tool section adapted to the agent's tools; its sha256 is stored.
 
-## 7. Open points for 0.2
+## 7. What every run records
+
+- The exact model version: the weights file and its sha256 (with quantization, source and download date) for local
+  models, the API model id and the ids the API actually served for remote ones (`models.json`, stamped into
+  `generation.json` by `tools/stamp_model.py`), and the date of the experiment.
+- The server and its exact command, the agent and its version (max track), the profile.
+- For API models, the cost in money and time (`tools/api_ledger.py`).
+- A run interrupted by the harness or the infrastructure (server stall, spend limit, a gateway fault that lost data) is
+  moved to `runs/_invalid/` with a `WHY.txt`, and repeated. A run where the model fails on its own counts.
+
+## 8. Changes during 0.1 (draft)
+
+- 2026-12-28: two tracks, strict and max (section 6); Claude models added (Anthropic API backend for strict, Claude
+  Agent SDK box for max).
+- 2026-12-29: ladder extended with `sf2500`, `sf2800`, `sf3100`, after an engine scored 40/40 against `sf2200`; every
+  run rated 2000 or more was rated again on the new ladder. Model version stamping and the API ledger.
+- 2026-12-29: gateway fix. Pi closes the stream right after the last event; the gateway failed on the final chunk and
+  did not count that answer. The limits that matter were not affected (the run was far below its token budget, the time
+  limit was enforced), so the run was kept, with its counts rebuilt from Pi's own log (`used_note` in
+  `generation.json`).
+- 2026-12-30: ladder completed with `sf3190` and the `sf-full` ceiling (section 4, step 4); only current ratings are
+  published.
+
+## 9. Open points for 0.2
 
 - Calibrate the official-TC pairs (`mm2`/`mm3` vs `sf1320`) and check the ladder is monotone.
 - Decide whether to allow a compiled language (C) as a second track: Python measures the algorithm more than speed.

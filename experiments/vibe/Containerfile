@@ -1,0 +1,8 @@
+# Mistral Vibe (the makers' coding agent for Mistral models) in a box with no network: it reaches the model and the
+# test matches only through a unix socket served by the qwen-code gateway on the host.
+# Build: podman build -t localhost/baccala-vibe:3.2.9 experiments/vibe
+FROM registry.fedoraproject.org/fedora-minimal:44
+RUN microdnf -y install python3 python3-pip procps-ng findutils diffutils which git-core && microdnf clean all
+RUN pip install --no-cache-dir mistral-vibe==3.2.9
+COPY bridge.py test_match /usr/local/bin/
+RUN chmod 755 /usr/local/bin/bridge.py /usr/local/bin/test_match

@@ -1,0 +1,8 @@
+# Pi (the coding agent Meta used in its Muse Glimmer demos) in a box with no network: it reaches the model and the
+# test matches only through a unix socket served by the qwen-code gateway on the host.
+# Build: podman build -t localhost/baccala-pi:1.12.0 experiments/pi
+FROM registry.fedoraproject.org/fedora-minimal:44
+RUN microdnf -y install nodejs npm python3 procps-ng findutils diffutils which git-core && microdnf clean all
+RUN npm install -g @earendil-works/pi-coding-agent@1.12.0 && npm cache clean --force
+COPY bridge.py test_match /usr/local/bin/
+RUN chmod 755 /usr/local/bin/bridge.py /usr/local/bin/test_match

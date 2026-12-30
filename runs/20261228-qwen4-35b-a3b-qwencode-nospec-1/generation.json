@@ -1,0 +1,50 @@
+{
+ "protocol": "0.1",
+ "experiment": "qwen-code 0.33.1 as the agent (not the Baccal\u00e0 harness)",
+ "model": "qwen4-35b-a3b",
+ "endpoint": "http://127.0.0.1:8090",
+ "prompt_sha256": "4a10f247e139865b2ed40912b8edfcef0dcf7f66175e09752ed3b62404f9fd11",
+ "budget": {
+  "completion_tokens": 200000,
+  "minutes": 240,
+  "tests": 6,
+  "turns": 400
+ },
+ "started": "2026-12-28T10:10:08+01:00",
+ "machine": {
+  "nps_runs": [
+   1942389,
+   1911180,
+   1918519
+  ],
+  "nps": 1918519,
+  "ref_nps": 2000000,
+  "factor": 1.042,
+  "date": "2026-12-24",
+  "cpu": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S"
+ },
+ "stopped_by": "token budget",
+ "used": {
+  "completion_tokens": 200000,
+  "prompt_tokens": 176558,
+  "turns": 48,
+  "tests": 0,
+  "tool_calls": 46
+ },
+ "minutes": 59.3,
+ "engine_sha256": "848ea2fa0213deaa30ec1fc7534ff9c439f63bc32ec9014814836970b08421e7",
+ "engine_lines": 1019,
+ "model_version": {
+  "name": "Qwen 4 35B-A3B",
+  "maker": "Qwen (Alibaba)",
+  "weights": {
+   "file": "Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf (+ 00002)",
+   "quant": "Unsloth UD-Q4_K_XL",
+   "sha256": "df7f699db92f4950ec820c89925eb40d912ea6a4c3f0388610b37ffe8a9421e6",
+   "source": "Unsloth GGUF, 2026-12-07 update",
+   "downloaded": "2026-12-19"
+  },
+  "server": "Gufo 0.43.0 (ROCm), no speculative decoding"
+ },
+ "experiment_date": "2026-12-28"
+}

@@ -124,6 +124,64 @@
    },
    "elo": 2200,
    "elo_source": "stockfish"
+  },
+  {
+   "order": 13,
+   "id": "sf2500",
+   "kind": "stockfish-elo",
+   "options": {
+    "UCI_LimitStrength": "true",
+    "UCI_Elo": 2500
+   },
+   "elo": 2500,
+   "elo_source": "stockfish",
+   "added": "2026-12-29 (ladder extended after Claude Opus 5.6 max scored 40/40 against sf2200)"
+  },
+  {
+   "order": 14,
+   "id": "sf2800",
+   "kind": "stockfish-elo",
+   "options": {
+    "UCI_LimitStrength": "true",
+    "UCI_Elo": 2800
+   },
+   "elo": 2800,
+   "elo_source": "stockfish",
+   "added": "2026-12-29 (ladder extended after Claude Opus 5.6 max scored 40/40 against sf2200)"
+  },
+  {
+   "order": 15,
+   "id": "sf3100",
+   "kind": "stockfish-elo",
+   "options": {
+    "UCI_LimitStrength": "true",
+    "UCI_Elo": 3100
+   },
+   "elo": 3100,
+   "elo_source": "stockfish",
+   "added": "2026-12-29 (ladder extended after Claude Opus 5.6 max scored 40/40 against sf2200)"
+  },
+  {
+   "order": 16,
+   "id": "sf3190",
+   "kind": "stockfish-elo",
+   "options": {
+    "UCI_LimitStrength": "true",
+    "UCI_Elo": 3190
+   },
+   "elo": 3190,
+   "elo_source": "stockfish",
+   "added": "2026-12-30 (ladder completed up to Stockfish at full strength, protocol 4.4)"
+  },
+  {
+   "order": 17,
+   "id": "sf-full",
+   "kind": "stockfish-full",
+   "options": {},
+   "elo": null,
+   "elo_source": "none: ceiling gate, not a rating anchor",
+   "nominal": "about 3700 (Stockfish 19 without strength limit, 1 thread, 16 MB hash; not calibrated by Baccala)",
+   "added": "2026-12-30 (ladder completed up to Stockfish at full strength, protocol 4.4)"
   }
  ],
  "checks": {

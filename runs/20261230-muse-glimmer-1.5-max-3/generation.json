@@ -1,0 +1,57 @@
+{
+ "protocol": "0.1",
+ "track": "max",
+ "agent": "Pi 1.12.0",
+ "profile": "profiles/muse-glimmer-1.5.md",
+ "model": "muse-glimmer-1.5",
+ "endpoint": "http://127.0.0.1:8090",
+ "settings": {
+  "thinking": "xhigh",
+  "reasoning_effort": "xhigh",
+  "turn_tokens": 131072
+ },
+ "prompt_sha256": "75f674a96a66dafae84cd8d1e71e5df7ceb53905da81590c244b5143e1eda0a9",
+ "budget": {
+  "completion_tokens": 1000000,
+  "minutes": 240,
+  "tests": 6,
+  "turns": 1000
+ },
+ "started": "2026-12-30T02:18:39+01:00",
+ "machine": {
+  "nps_runs": [
+   1942389,
+   1911180,
+   1918519
+  ],
+  "nps": 1918519,
+  "ref_nps": 2000000,
+  "factor": 1.042,
+  "date": "2026-12-24",
+  "cpu": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S"
+ },
+ "stopped_by": "finished",
+ "used": {
+  "completion_tokens": 120426,
+  "prompt_tokens": 158125,
+  "turns": 126,
+  "tests": 6,
+  "tool_calls": 125
+ },
+ "minutes": 121.1,
+ "engine_sha256": "8c1787aa999d610749d145eb0211b19f986ec0f3372b009fc6db4c6768d61ae9",
+ "engine_lines": 1397,
+ "model_version": {
+  "name": "Muse Glimmer 1.5 30B",
+  "maker": "Meta",
+  "weights": {
+   "file": "Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf",
+   "quant": "Meta INT4 QAD GGUF",
+   "sha256": "ded20b3bb3e98b9872a53e6e4c59b4b2e4c77d793c9559ac5c534d415addeb91",
+   "source": "Meta release",
+   "downloaded": "2026-12-19"
+  },
+  "server": "llama.cpp 18e1bd7e (Vulkan, image localhost/llama-vulkan:master-20261220) via llama-swap, DFlash drafter depth 7"
+ },
+ "experiment_date": "2026-12-30"
+}
