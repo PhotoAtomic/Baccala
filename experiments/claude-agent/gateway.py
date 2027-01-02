@@ -8,7 +8,10 @@
 /v1/messages/count_tokens  forwarded, not counted.
 /test_match                a short match of the current engine.py, at most `tests` per run (Baccalà's own test_match).
 
-Usage: gateway.py <run dir> <socket path> [--tokens N] [--tests N] [--turns N] [--minutes N] [--usd X]
+Usage: gateway.py <run dir> <socket path> [--tokens N] [--tests N] [--turns N] [--minutes N] [--usd X] [--upstream URL]
+
+--upstream sends the requests to a local server with an Anthropic-compatible /v1/messages (llama.cpp behind llama-swap)
+instead of the Anthropic API: no key is read or added and the cost is 0. Used for local models driven by Claude Code.
 """
 import argparse, http.server, json, pathlib, socketserver, sys, threading, time, urllib.error, urllib.request
 
@@ -40,7 +43,7 @@ class State:
         self.used = {"completion_tokens": 0, "turns": 0, "requests": 0, "tests": 0, "tool_calls": 0, "usd": 0.0, "api_seconds": 0.0, "test_seconds": 0.0,
                      "by_model": {}}
         self.stop = None
-        self.key = KEY_FILE.read_text().strip()
+        self.key = None if a.upstream else KEY_FILE.read_text().strip()
         self.log = open(a.run / "transcript.jsonl", "a")
 
     def save(self):
@@ -75,9 +78,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
 
     def upstream(self, path, raw):
         h = {k: v for k, v in self.headers.items() if k.lower() in PASS_HEADERS}
-        h["x-api-key"] = S.key
+        if S.key:
+            h["x-api-key"] = S.key
         h.setdefault("anthropic-version", "2023-06-01")
-        return urllib.request.Request(API + path, raw, h, method="POST")
+        return urllib.request.Request((S.a.upstream or API) + path, raw, h, method="POST")
 
     def forward_error(self, e, t1, model):
         b = e.read()
@@ -176,7 +180,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
                     self.wfile.write(b"0\r\n\r\n"); self.wfile.flush()
                 except (BrokenPipeError, ConnectionResetError) as e:
                     S.write({"t": round(time.time() - S.t0), "model": model, "error": f"box went away: {e}"})
-        c = cost(model, usage)
+        c = 0.0 if S.a.upstream else cost(model, usage)
         with S.lock:
             u["requests"] += 1; u["usd"] += c; u["api_seconds"] += time.time() - t1
             out = usage.get("output_tokens") or 0
@@ -224,6 +228,7 @@ if __name__ == "__main__":
     ap.add_argument("--model", required=True); ap.add_argument("--tokens", type=int, default=1_000_000)
     ap.add_argument("--tests", type=int, default=6); ap.add_argument("--turns", type=int, default=1000)
     ap.add_argument("--minutes", type=int, default=240); ap.add_argument("--usd", type=float, default=30.0)
+    ap.add_argument("--upstream", default=None, help="local Anthropic-compatible server, e.g. http://127.0.0.1:8090")
     args = ap.parse_args(); args.run = args.run.resolve()
     S = State(args)
     args.sock.unlink(missing_ok=True)

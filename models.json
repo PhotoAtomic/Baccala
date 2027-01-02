@@ -1,28 +1,79 @@
 {
  "_doc": "What each model name used in runs/ stands for, exactly. Local models: weights (file, sha256, source, download date) and the server. API models: the model ID, which the API also returns in every response (recorded per request in the transcripts). tools/stamp_model.py copies the matching entry into generation.json as model_version.",
  "qwen4-35b-a3b": {
-  "name": "Qwen 4 35B-A3B", "maker": "Qwen (Alibaba)",
-  "weights": {"file": "Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf (+ 00002)", "quant": "Unsloth UD-Q4_K_XL",
-              "sha256": "df7f699db92f4950ec820c89925eb40d912ea6a4c3f0388610b37ffe8a9421e6",
-              "source": "Unsloth GGUF, 2026-12-07 update", "downloaded": "2026-12-19"},
-  "servers": {"strict": "Gufo 0.43.0 (ROCm) via llama-swap, DFlash2 drafter Qwen4-35B-A3B-DFlash2-Q4_K_M.gguf (sha256 a03cca1d…0cac)",
-              "max": "Gufo 0.43.0 (ROCm), no speculative decoding"}
+  "name": "Qwen 4 35B-A3B",
+  "maker": "Qwen (Alibaba)",
+  "weights": {
+   "file": "Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf (+ 00002)",
+   "quant": "Unsloth UD-Q4_K_XL",
+   "sha256": "df7f699db92f4950ec820c89925eb40d912ea6a4c3f0388610b37ffe8a9421e6",
+   "source": "Unsloth GGUF, 2026-12-07 update",
+   "downloaded": "2026-12-19"
+  },
+  "servers": {
+   "strict": "Gufo 0.43.0 (ROCm) via llama-swap, DFlash2 drafter Qwen4-35B-A3B-DFlash2-Q4_K_M.gguf (sha256 a03cca1d…0cac)",
+   "max": "Gufo 0.43.0 (ROCm), no speculative decoding"
+  }
  },
  "muse-glimmer-1.5": {
-  "name": "Muse Glimmer 1.5 30B", "maker": "Meta",
-  "weights": {"file": "Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf", "quant": "Meta INT4 QAD GGUF",
-              "sha256": "ded20b3bb3e98b9872a53e6e4c59b4b2e4c77d793c9559ac5c534d415addeb91",
-              "source": "Meta release", "downloaded": "2026-12-19"},
-  "servers": {"strict": "llama.cpp 18e1bd7e (Vulkan, image localhost/llama-vulkan:master-20261220) via llama-swap, DFlash drafter depth 7"}
+  "name": "Muse Glimmer 1.5 30B",
+  "maker": "Meta",
+  "weights": {
+   "file": "Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf",
+   "quant": "Meta INT4 QAD GGUF",
+   "sha256": "ded20b3bb3e98b9872a53e6e4c59b4b2e4c77d793c9559ac5c534d415addeb91",
+   "source": "Meta release",
+   "downloaded": "2026-12-19"
+  },
+  "servers": {
+   "strict": "llama.cpp 18e1bd7e (Vulkan, image localhost/llama-vulkan:master-20261220) via llama-swap, DFlash drafter depth 7"
+  }
  },
  "mistral-5-nano": {
-  "name": "Mistral 5 Nano 95B-A7B (Preview)", "maker": "Mistral AI",
-  "weights": {"file": "NemoChonk-Nano-95B-A7B-Preview-UD-Q4_K_XL-00001-of-00002.gguf (+ 00002)", "quant": "Unsloth UD-Q4_K_XL",
-              "sha256": "acaa1922b5c5ec587179a7781ae1d144a985b7929406e9a21c4d59dc0a594c8d",
-              "source": "Unsloth, revision 25d0e957 (pinned by Gufo 0.44.0)", "downloaded": "2026-12-23"},
-  "servers": {"strict": "Gufo 0.44.0 (ROCm) via llama-swap, MTP sidecar mtp-NemoChonk-Nano-95B-A7B-Preview-Q8_0.gguf"}
+  "name": "Mistral 5 Nano 95B-A7B (Preview)",
+  "maker": "Mistral AI",
+  "weights": {
+   "file": "NemoChonk-Nano-95B-A7B-Preview-UD-Q4_K_XL-00001-of-00002.gguf (+ 00002)",
+   "quant": "Unsloth UD-Q4_K_XL",
+   "sha256": "acaa1922b5c5ec587179a7781ae1d144a985b7929406e9a21c4d59dc0a594c8d",
+   "source": "Unsloth, revision 25d0e957 (pinned by Gufo 0.44.0)",
+   "downloaded": "2026-12-23"
+  },
+  "servers": {
+   "strict": "Gufo 0.44.0 (ROCm) via llama-swap, MTP sidecar mtp-NemoChonk-Nano-95B-A7B-Preview-Q8_0.gguf"
+  }
  },
- "claude-opus-5-6": {"name": "Claude Opus 5.6", "maker": "Anthropic", "api_model_id": "claude-opus-5-6", "endpoint": "Anthropic API (api.anthropic.com)"},
- "claude-fable-5-2": {"name": "Claude Fable 5.2", "maker": "Anthropic", "api_model_id": "claude-fable-5-2", "endpoint": "Anthropic API (api.anthropic.com)"},
- "claude-haiku-5-5": {"name": "Claude Haiku 5.5", "maker": "Anthropic", "api_model_id": "claude-haiku-5-5", "endpoint": "Anthropic API (api.anthropic.com)"}
+ "claude-opus-5-6": {
+  "name": "Claude Opus 5.6",
+  "maker": "Anthropic",
+  "api_model_id": "claude-opus-5-6",
+  "endpoint": "Anthropic API (api.anthropic.com)"
+ },
+ "claude-fable-5-2": {
+  "name": "Claude Fable 5.2",
+  "maker": "Anthropic",
+  "api_model_id": "claude-fable-5-2",
+  "endpoint": "Anthropic API (api.anthropic.com)"
+ },
+ "claude-haiku-5-5": {
+  "name": "Claude Haiku 5.5",
+  "maker": "Anthropic",
+  "api_model_id": "claude-haiku-5-5",
+  "endpoint": "Anthropic API (api.anthropic.com)"
+ },
+ "nemotron-cascade-3": {
+  "name": "Nemotron-Labs Cascade 3 30B-A3B",
+  "maker": "NVIDIA",
+  "weights": {
+   "file": "Nemotron-Labs-Cascade-3-30B-A3B-Q4_K_M.gguf",
+   "quant": "bartowski Q4_K_M (llama.cpp imatrix)",
+   "sha256": "03a38c83897fe361cd2f30dd0e53c86dcbe76049191f590ef5c2ab279415501a",
+   "source": "bartowski/Nemotron-Labs-Cascade-3-30B-A3B-GGUF, from nvidia/Nemotron-Labs-Cascade-3-30B-A3B (2026-12-18)",
+   "downloaded": "2026-12-31"
+  },
+  "servers": {
+   "strict": "llama.cpp 18e1bd7e (Vulkan, image localhost/llama-vulkan:master-20261220) via llama-swap, no speculative decoding, temp 1.0 top-p 0.95",
+   "max": "same server; Claude Code (Agent SDK 0.2.205 bundled CLI) via the Anthropic-compatible /v1/messages"
+  }
+ }
 }

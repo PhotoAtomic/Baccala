@@ -1,0 +1,71 @@
+{
+ "protocol": "0.1",
+ "track": "max",
+ "agent": "Claude Agent SDK 0.2.205 (bundled Claude Code), claude_code presets",
+ "profile": "profiles/nemotron-cascade-3.md",
+ "model": "nemotron-cascade-3",
+ "endpoint": "http://127.0.0.1:8090 (local, Anthropic-compatible /v1/messages) via the Baccal\u00e0 gateway",
+ "settings": {
+  "effort": "xhigh",
+  "max_output_tokens": 131072,
+  "prompt_cache_ttl": "1h"
+ },
+ "prompt_sha256": "75f674a96a66dafae84cd8d1e71e5df7ceb53905da81590c244b5143e1eda0a9",
+ "budget": {
+  "completion_tokens": 1000000,
+  "minutes": 240,
+  "tests": 6,
+  "turns": 1000,
+  "usd": 30.0
+ },
+ "started": "2027-01-01T11:26:27+01:00",
+ "machine": {
+  "nps_runs": [
+   1942389,
+   1911180,
+   1918519
+  ],
+  "nps": 1918519,
+  "ref_nps": 2000000,
+  "factor": 1.042,
+  "date": "2026-12-24",
+  "cpu": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S"
+ },
+ "stopped_by": "finished",
+ "used": {
+  "completion_tokens": 232790,
+  "turns": 203,
+  "requests": 203,
+  "tests": 6,
+  "tool_calls": 202,
+  "usd": 0.0,
+  "api_seconds": 5003,
+  "test_seconds": 162,
+  "by_model": {
+   "nemotron-cascade-3": {
+    "requests": 203,
+    "output_tokens": 232790,
+    "usd": 0.0
+   }
+  }
+ },
+ "minutes": 102.2,
+ "engine_sha256": "876af4a38de60e5326593d18e72e5eb2d51709f9e7196351ec45d5bfc52f81c2",
+ "engine_lines": 1315,
+ "model_version": {
+  "name": "Nemotron-Labs Cascade 3 30B-A3B",
+  "maker": "NVIDIA",
+  "weights": {
+   "file": "Nemotron-Labs-Cascade-3-30B-A3B-Q4_K_M.gguf",
+   "quant": "bartowski Q4_K_M (llama.cpp imatrix)",
+   "sha256": "03a38c83897fe361cd2f30dd0e53c86dcbe76049191f590ef5c2ab279415501a",
+   "source": "bartowski/Nemotron-Labs-Cascade-3-30B-A3B-GGUF, from nvidia/Nemotron-Labs-Cascade-3-30B-A3B (2026-12-18)",
+   "downloaded": "2026-12-31"
+  },
+  "server": "llama.cpp 18e1bd7e (Vulkan, image localhost/llama-vulkan:master-20261220) via llama-swap, no speculative decoding, temp 1.0 top-p 0.95",
+  "served_model_ids": [
+   "nemotron-cascade-3"
+  ]
+ },
+ "experiment_date": "2027-01-01"
+}
