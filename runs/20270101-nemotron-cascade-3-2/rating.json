@@ -1,0 +1,95 @@
+{
+ "protocol": "0.1",
+ "elo": -709,
+ "ci95": 90,
+ "label": "-709 \u00b1 90",
+ "tc": "official",
+ "tc_string": "125.04+1.042",
+ "screening_estimate": -596,
+ "ladder_top": "sf3190",
+ "above_ladder_top": false,
+ "ceiling": null,
+ "anchors": {
+  "random": {
+   "points": 12.0,
+   "games": 40,
+   "wins": 11,
+   "draws": 2,
+   "losses": 27,
+   "anchor_elo": -755
+  },
+  "mm1-r50": {
+   "points": 5.5,
+   "games": 40,
+   "wins": 3,
+   "draws": 5,
+   "losses": 32,
+   "anchor_elo": -281
+  },
+  "mm1-r25": {
+   "points": 10.0,
+   "games": 40,
+   "wins": 9,
+   "draws": 2,
+   "losses": 29,
+   "anchor_elo": -172
+  }
+ },
+ "screening": {
+  "random": {
+   "points": 2.0,
+   "games": 10,
+   "wins": 2,
+   "draws": 0,
+   "losses": 8
+  },
+  "mm1-r50": {
+   "points": 1.0,
+   "games": 10,
+   "wins": 1,
+   "draws": 0,
+   "losses": 9
+  },
+  "mm1-r25": {
+   "points": 2.0,
+   "games": 10,
+   "wins": 2,
+   "draws": 0,
+   "losses": 8
+  },
+  "mm1": {
+   "points": 3.0,
+   "games": 10,
+   "wins": 3,
+   "draws": 0,
+   "losses": 7
+  },
+  "mm2-r25": {
+   "points": 2.0,
+   "games": 10,
+   "wins": 2,
+   "draws": 0,
+   "losses": 8
+  },
+  "mm2-r10": {
+   "points": 0.0,
+   "games": 10,
+   "wins": 0,
+   "draws": 0,
+   "losses": 10
+  }
+ },
+ "machine": {
+  "nps_runs": [
+   1942389,
+   1911180,
+   1918519
+  ],
+  "nps": 1918519,
+  "ref_nps": 2000000,
+  "factor": 1.042,
+  "date": "2026-12-24",
+  "cpu": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S"
+ },
+ "date": "2027-01-01"
+}
